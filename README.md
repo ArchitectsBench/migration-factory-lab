@@ -1,7 +1,7 @@
 # Migration factory lab
 
-**A small web app that drives AI agents to turn a chain of Alteryx workflows into tested SQL on BigQuery, and
-proves the result instead of trusting it.**
+**An agentic migration factory: three AI agents, running on Google Antigravity with Gemini, turn a chain of
+Alteryx workflows into tested SQL on BigQuery, inside a harness that proves the result instead of trusting it.**
 
 Three chained Alteryx workflows went in. A five-model Dataform pipeline came out that reproduces today's four
 outputs exactly: **523 rows, every row and every column, zero differences**, with no hand edit to the SQL. Then
@@ -14,7 +14,10 @@ then checked in.
 > never opened in Alteryx Designer. The "expected output" is a hand-written calculation, not an Alteryx run.
 > The library that runs the agent loop is labelled Alpha by its maker.
 
-![The eight steps of the migration factory](docs/eight-steps.svg)
+![Three AI agents inside a harness of plain code and human approval: the eight steps](docs/eight-steps.svg)
+
+The three agents are steps 3, 5 and 8. Everything around them is the harness: a person who approves, and plain
+code that orchestrates, tests and records.
 
 ## What it achieved
 
@@ -45,6 +48,60 @@ This lab tests a different way of working, and shows that it holds on a small bu
 - **Everything leaves a trail.** Who approved what and when, every attempt, every file fingerprint, and a
   commit that can be checked against the record.
 
+## The agents
+
+| Agent | Its job | Skills it can look up | On the demo |
+|---|---|---|---|
+| **Analyze agent** | Read the whole chain and write one plan: rules, traps, what to combine, open questions | 6: read the chain, what each Alteryx tool means, find the traps, the BigQuery target, plan the tests, write the plan | 1 run, 5 model steps, 235,260 tokens. Plan graded 16 of 17 |
+| **Convert agent** | Build the approved plan as a Dataform project with tests, and fix it from test feedback | 7: build from the plan, Dataform definitions, Alteryx to BigQuery SQL, same result as today, write the tests, describe the conversion, fix from feedback | 2 attempts, 11 model steps, 908,625 tokens. All four outputs matched at the first attempt |
+| **Change agent** | Make one change, asked for in plain words, in code that already passed its tests, and nothing else | 7: one of its own (apply a change) and 6 shared with the convert agent | 1 attempt, 9 model steps, 398,640 tokens. Passed first time |
+
+What an agent is here:
+
+- **Instructions:** who it is, what it may and may not do.
+- **Skills:** how-to files it looks up when it needs them. The change agent reuses six of the convert agent's, so there is one copy of each.
+- **Tools:** read a file, write a file, edit a file. No shell, no web, no query tool.
+- **A budget:** a cap on model calls and on tokens.
+
+All four are plain files under `factory/agents/<name>/`. One adapter file, `factory/loop_antigravity.py`, runs
+them on the agent loop (Google's Antigravity library with Gemini). The harness that gives each agent its task
+and judges its work is `factory/analyze_stage.py` and `factory/convert_stage.py`. An agent's files are
+fingerprinted, and every run records which fingerprint it ran with.
+
+### Where Google Antigravity comes in
+
+The agents do not call a model directly. They run on **Google Antigravity's agent loop**, used through its
+Python library (`google-antigravity` 0.1.24, labelled Alpha by its maker), with **Gemini** on Google Cloud as
+the model.
+
+| The loop provides | This lab adds on top |
+|---|---|
+| The agent turn: model call, tool call, repeat until done | The task for each turn, and the feedback after a failed test |
+| Built-in file tools (view, create, edit) | The choice of tools per agent: file tools only, no shell, no web |
+| Looking up skills on demand | The skills themselves, as files we own |
+| A policy that keeps file tools inside given folders | One folder per process, a folder per run for the loop's own data, and a probe that tries to break out |
+| A budget on model calls and tokens | The budget per agent, and a limit on attempts |
+| Saved transcripts of each conversation | Reading them afterwards as evidence: which model answered, which files were asked for |
+
+The connection is one file, `factory/loop_antigravity.py`. It turns an agent's files into the library's own
+settings (`LocalAgentConfig`, `CapabilitiesConfig`, `InlineSkill`, `policy.workspace_only`, `BudgetConfig`) and
+sends each turn. Model calls go to Gemini through Google Cloud under a cloud sign-in; no API key is read or
+accepted. Stage 1 of the lab ran the same loop behind the page on Cloud Run under a service account.
+
+The patterns this puts to work:
+
+- **Agents inside a deterministic harness.** The agents get real freedom to read, think and write. The order of
+  the steps and the verdict belong to plain code.
+- **Human in the loop where it counts.** A person approves the plan and answers what the agent could not decide,
+  before anything is built.
+- **An evaluation the agent cannot influence.** The test compares real outputs with expected ones that sit
+  outside the agent's reach.
+- **A self-correction loop with limited feedback.** A failed test goes back to the agent as counts and column
+  names. It can fix its work, but it cannot copy the answer.
+- **A fence, not a request.** File tools in one folder. The fence was probed on the analyze agent with the
+  "stay inside" instruction removed, and it held.
+- **Agents as portable files.** Swapping the loop underneath means rewriting one adapter, not the agents.
+
 ## The eight steps
 
 Each step is done by a person, by an AI agent or by plain code. The split is the point: **the agents think,
@@ -68,9 +125,9 @@ switched off, every value typed in by hand, and how the workflows hand over to e
   skipped silently, because every one of them must appear in the plan exactly once.
 - **On the demo:** 34 tools, 4 switched-off steps, 9 hand-typed values, 2 hand-overs.
 
-### 3. Analyze · AI agent
+### 3. Analyze · the analyze agent
 
-One agent reads the whole set and writes one plan, as a document for people and as data for the next step:
+The analyze agent reads the whole set and writes one plan, as a document for people and as data for the next step:
 the business rules in plain words, the traps, what to combine, what changes on BigQuery, the tests, and the
 questions it could not answer from the files.
 
@@ -88,9 +145,9 @@ then on the plan is fixed. The person also answers the open questions, and those
   rows as today" outranked them. The convert agent kept today's exact logic for the first, and for the second
   added only tie-breakers that cannot change today's rows, and said so in its summary.
 
-### 5. Convert · AI agent
+### 5. Convert · the convert agent
 
-A second agent builds the approved plan as a Dataform project: one model per step of the pipeline, a test for
+The convert agent builds the approved plan as a Dataform project: one model per step of the pipeline, a test for
 every rule and trap, and a data file saying what each file is for.
 
 - **Guardrail:** it writes definition files only. The project's settings (which cloud project, which dataset)
@@ -121,9 +178,9 @@ repository.
 - **On the demo:** 32 files in one commit. Every file on GitHub was compared with the lab's record by
   fingerprint.
 
-### 8. Change · person, then agent, then plain code
+### 8. Change · the change agent, asked by a person
 
-Someone describes one change in plain words. A third agent starts from the code that was tested and checked
+Someone describes one change in plain words. The change agent starts from the code that was tested and checked
 in, and makes that change and nothing else. Then step 6 runs again, on all outputs, including the ones that
 should not move.
 
@@ -132,9 +189,9 @@ should not move.
 - **On the demo:** the divisor changed in one model and two tests. Two outputs moved (145 and 19 rows), two did
   not, exactly as worked out beforehand. Second commit: 8 files touched, the plan untouched.
 
-## How it is built
+## The agentic design
 
-![How the factory is built: who can touch what](docs/how-it-is-built.svg)
+![The agentic design: three agents inside a harness of plain code, with BigQuery and GitHub each behind their own limit](docs/how-it-is-built.svg)
 
 The design choices that carry the value:
 
@@ -143,9 +200,8 @@ The design choices that carry the value:
 - **The answer key is somewhere the agent cannot go.** Expected outputs live in the lab's own record, outside
   the one folder an agent may touch. A test runs a failing comparison and searches the feedback for every value
   in the expected files: none is found.
-- **An agent is files we own.** Instructions, how-to files, a tool list and a budget, in a folder. One adapter
-  file connects them to the loop underneath (Google's Antigravity library, labelled Alpha by its maker), so the
-  loop can be swapped without rewriting the agents.
+- **An agent is files we own.** Instructions, skills, a tool list and a budget, in a folder. One adapter file
+  connects them to Google Antigravity's agent loop, so the loop could be swapped without rewriting the agents.
 - **Least privilege at every edge.** The model runs under a cloud sign-in with no API key. The SQL runs as a
   service account with rights on two datasets. The push uses a token for one repository.
 - **Nothing is trusted because it looks right.** Each real result was checked a second way: the result tables
