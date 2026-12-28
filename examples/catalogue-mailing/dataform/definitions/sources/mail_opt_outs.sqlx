@@ -1,0 +1,5 @@
+config {
+  type: "declaration",
+  schema: "bookclub",
+  name: "mail_opt_outs"
+}

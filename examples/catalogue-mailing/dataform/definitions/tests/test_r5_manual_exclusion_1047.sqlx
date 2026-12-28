@@ -1,0 +1,27 @@
+-- Proves R5 and T3: manually excluded member_id 1047 never appears in step 2 or final outputs.
+config {
+  type: "assertion",
+  description: "Fail if manually excluded member_id 1047 appears in int_candidates_after_exclusions or final outputs."
+}
+
+SELECT
+  member_id,
+  'int_candidates_after_exclusions' AS model_name
+FROM ${ref("int_candidates_after_exclusions")}
+WHERE member_id = 1047
+
+UNION ALL
+
+SELECT
+  member_id,
+  'final_mailing_list' AS model_name
+FROM ${ref("final_mailing_list")}
+WHERE member_id = 1047
+
+UNION ALL
+
+SELECT
+  member_id,
+  'control_group' AS model_name
+FROM ${ref("control_group")}
+WHERE member_id = 1047

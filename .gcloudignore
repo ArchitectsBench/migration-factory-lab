@@ -1,0 +1,11 @@
+# What is NOT sent to the cloud when the container is built. Everything except the page, the server,
+# the reader and the two dependency files stays on this Mac.
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!app/
+!app/**
+!factory/
+!factory/**
+**/__pycache__/

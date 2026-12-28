@@ -1,0 +1,7 @@
+defaultProject: "your-project-id"
+defaultLocation: "US"
+defaultDataset: "bookclub_factory"
+defaultAssertionDataset: "bookclub_factory"
+dataformCoreVersion: "3.2.1"
+vars:
+  run_date: "2026-12-01"

@@ -1,0 +1,25 @@
+-- Proves R10 and T10: final_mailing_list contains only MAIL rows (MOD != 0) and control_group contains only CONTROL rows (MOD = 0).
+config {
+  type: "assertion",
+  description: "Fail if final_mailing_list or control_group contains a row with the wrong mail_group or modulo-10 rule."
+}
+
+SELECT
+  member_id,
+  mail_group,
+  'final_mailing_list' AS output_table
+FROM ${ref("final_mailing_list")}
+WHERE mail_group IS NULL
+   OR mail_group != 'MAIL'
+   OR MOD(member_id, 10) = 0
+
+UNION ALL
+
+SELECT
+  member_id,
+  mail_group,
+  'control_group' AS output_table
+FROM ${ref("control_group")}
+WHERE mail_group IS NULL
+   OR mail_group != 'CONTROL'
+   OR MOD(member_id, 10) != 0

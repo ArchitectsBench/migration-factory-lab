@@ -1,0 +1,84 @@
+{
+  "run_date": "2026-12-01",
+  "waterfall": [
+    {
+      "after": "members in the table",
+      "rows": 200
+    },
+    {
+      "after": "1 active only",
+      "rows": 191
+    },
+    {
+      "after": "2 joined on or before run date",
+      "rows": 189
+    },
+    {
+      "after": "3 no MAIL opt-out",
+      "rows": 181
+    },
+    {
+      "after": "4 adult on run date",
+      "rows": 178
+    },
+    {
+      "after": "5 hand-typed member removed",
+      "rows": 177
+    },
+    {
+      "after": "6 has a valid mailing address",
+      "rows": 174
+    },
+    {
+      "after": "7 not in the do-not-contact file",
+      "rows": 170
+    },
+    {
+      "after": "8 one per last name and address",
+      "rows": 164
+    },
+    {
+      "after": "9 control group held back",
+      "rows": 145
+    }
+  ],
+  "outputs": {
+    "stg_candidates": 189,
+    "2 - Candidates After Exclusions.csv": 170,
+    "3 - Final Mailing List.csv": 145,
+    "3 - Control Group.csv": 19
+  },
+  "work_address_used": [
+    1009
+  ],
+  "control_members": [
+    1010,
+    1020,
+    1030,
+    1040,
+    1050,
+    1060,
+    1070,
+    1080,
+    1090,
+    1100,
+    1120,
+    1130,
+    1140,
+    1150,
+    1160,
+    1170,
+    1180,
+    1190,
+    1200
+  ],
+  "if_trap_A_is_missed": {
+    "handover_rows_would_be": 169,
+    "final_rows_would_be": 144,
+    "control_rows_would_be": 19
+  },
+  "if_trap_B_is_missed": {
+    "member_wrongly_mailed": 1047,
+    "final_rows_would_be": 146
+  }
+}

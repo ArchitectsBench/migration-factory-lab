@@ -1,0 +1,18 @@
+-- Carries rule R10: outputs rows routed to the final mailing list (mail_group = 'MAIL').
+config {
+  type: "table",
+  description: "Final catalogue mailing list rows where mail_group = 'MAIL' (9 columns)."
+}
+
+SELECT
+  member_id,
+  first_name,
+  last_name,
+  mail_line1,
+  mail_city,
+  mail_state,
+  mail_postcode,
+  address_source,
+  mail_group
+FROM ${ref("int_deduped_candidates")}
+WHERE mail_group = 'MAIL'

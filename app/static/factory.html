@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration factory lab</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6678; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --accent:#3b4fd8; --warn:#8a5a00; --warnbg:#fff4d6; --ok:#17603a; --okbg:#e3f5ea; --err:#8c1d1d; --errbg:#fde8e8; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8ebf2; --muted:#a2abbd; --line:#343b4b; --bg:#141821; --card:#1c2230; --accent:#8fa0ff; --warn:#ffd27a; --warnbg:#3a2f12; --ok:#8fe0b0; --okbg:#143524; --err:#ffb3b3; --errbg:#401a1a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+  .sub, .muted { color: var(--muted); }
+  .sub { margin: 0 0 16px; }
+  .small { font-size: 13px; }
+  .banner { border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+  .banner.ok { background: var(--okbg); color: var(--ok); }
+  .banner.warn { background: var(--warnbg); color: var(--warn); }
+  .facts { color: var(--muted); font-size: 13px; margin: -8px 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; overflow-wrap: anywhere; }
+  .msg.error { background: var(--errbg); color: var(--err); border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  label { font-size: 14px; }
+  input[type=text] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; flex: 1 1 200px; max-width: 360px; }
+  input[type=file] { font: inherit; max-width: 100%; }
+  textarea { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 3.2em; resize: vertical; display: block; }
+  .drow { border-top: 1px solid var(--line); padding: 10px 0; }
+  .drow .q { margin: 0 0 4px; font-weight: 600; font-size: 15px; }
+  .drow p.small { margin: 0 0 6px; }
+  .drow input[type=text] { flex: none; width: 100%; max-width: none; margin-bottom: 6px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 8px 16px; background: var(--accent); color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color: #141821; } }
+  button.plain { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .plist { list-style: none; padding: 0; margin: 0; }
+  .plist button { width: 100%; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); margin: 4px 0; padding: 10px 12px; }
+  .plist button[aria-current=true] { border-color: var(--accent); border-width: 2px; }
+  .plist .where { display: block; font-size: 13px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .steps { grid-template-columns: 1fr; } }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .steps .name { font-size: 15px; font-weight: 600; display: block; }
+  .steps .who { color: var(--muted); display: block; margin-top: 4px; }
+  .steps li.not_built, .steps li.waiting { border-style: dashed; }
+  .steps li.now, .steps li.running { border-color: var(--accent); border-width: 2px; }
+  .steps li.failed { border-color: var(--err); border-width: 2px; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.done, .badge.passed { background: var(--okbg); color: var(--ok); border-color: transparent; }
+  .badge.now, .badge.running { background: var(--warnbg); color: var(--warn); border-color: transparent; }
+  .badge.failed { background: var(--errbg); color: var(--err); border-color: transparent; }
+  .scroll { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); overflow-wrap: normal; word-break: normal; min-width: 5em; }
+  td { max-width: 32em; }
+  th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+  code, pre { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--bg); border-radius: 4px; padding: 1px 4px; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre; }
+  pre code { background: none; padding: 0; }
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 8px 0; font-size: 14px; }
+  dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; }
+  @media (max-width: 460px) { dl.kv { grid-template-columns: 1fr; } dl.kv dd { margin-bottom: 6px; } }
+  details { margin: 8px 0; } summary { cursor: pointer; }
+  details.attempt { border-top: 1px solid var(--line); padding-top: 8px; }
+  details.attempt > summary { font-weight: 600; }
+  pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .reply { white-space: pre-wrap; font-size: 14px; border-left: 3px solid var(--line); padding-left: 10px; margin: 8px 0; }
+  .doc h3 { font-size: 19px; margin: 18px 0 8px; } .doc h4 { font-size: 16px; margin: 18px 0 6px; } .doc h5, .doc h6 { font-size: 15px; margin: 14px 0 4px; }
+  .doc blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  .doc hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+  footer { margin-top: 40px; font-size: 13px; color: var(--muted); } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Migration factory lab</h1>
+  <p class="sub">Alteryx workflows in; a plan across all of them, then SQL for BigQuery that is tested against the expected output. Everything here is made up.</p>
+  <div id="banner" class="banner warn">Checking the connection...</div>
+  <div id="facts" class="facts"></div>
+
+  <section aria-labelledby="h-procs">
+    <h2 id="h-procs">Processes</h2>
+    <ul id="plist" class="plist"></ul>
+    <form id="newform" class="row">
+      <label for="newname">New process</label>
+      <input id="newname" type="text" maxlength="80" placeholder="A name, for example: Catalogue mailing" autocomplete="off">
+      <button type="submit">Create</button>
+    </form>
+    <p id="err-list" class="msg error" role="alert" hidden></p>
+  </section>
+
+  <div id="proc" hidden>
+    <h2 id="pname"></h2>
+    <p id="stands" aria-live="polite"></p>
+    <ol id="steps" class="steps" aria-label="The eight steps of the flow"></ol>
+
+    <section class="card" aria-labelledby="h-1"><h3 id="h-1">Step 1. Upload</h3>
+      <div id="p-files"></div><p id="err-upload" class="msg error" role="alert" hidden></p></section>
+    <section class="card" aria-labelledby="h-2"><h3 id="h-2">Step 2. Read (our code, no AI)</h3>
+      <div id="p-inv"></div></section>
+    <section class="card" aria-labelledby="h-3"><h3 id="h-3">Step 3. Analyze (agent)</h3>
+      <div id="p-run"></div><p id="err-run" class="msg error" role="alert" hidden></p></section>
+    <section class="card" aria-labelledby="h-plan"><h3 id="h-plan">The plan</h3>
+      <div id="p-plan"></div></section>
+    <section class="card" aria-labelledby="h-4"><h3 id="h-4">Step 4. Approve</h3>
+      <div id="p-approve"></div><p id="err-approve" class="msg error" role="alert" hidden></p></section>
+    <section id="s-dec" class="card" aria-labelledby="h-dec" hidden><h3 id="h-dec">Before converting: your decisions</h3>
+      <div id="p-dec"></div><p id="err-dec" class="msg error" role="alert" hidden></p></section>
+    <section id="s-exp" class="card" aria-labelledby="h-exp" hidden><h3 id="h-exp">What the result is compared with</h3>
+      <div id="p-exp"></div><p id="err-exp" class="msg error" role="alert" hidden></p></section>
+    <section id="s-conv" class="card" aria-labelledby="h-56" hidden><h3 id="h-56">Steps 5 and 6. Convert (agent) and test (our code)</h3>
+      <div id="p-conv"></div><p id="err-conv" class="msg error" role="alert" hidden></p>
+      <div id="p-convs"></div></section>
+    <section id="s-ci" class="card" aria-labelledby="h-7" hidden><h3 id="h-7">Step 7. Check in (our code)</h3>
+      <div id="p-ci"></div><p id="err-ci" class="msg error" role="alert" hidden></p></section>
+    <section id="s-ch" class="card" aria-labelledby="h-8" hidden><h3 id="h-8">Step 8. A change in plain words (agent, then our code)</h3>
+      <div id="p-ch"></div><p id="err-ch" class="msg error" role="alert" hidden></p>
+      <div id="p-chruns"></div></section>
+  </div>
+
+  <footer>The chat page of stage 1 is still here: <a href="/chat">open the chat</a>.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const PROCESS_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
+const STATUS_WORDS = {done: '\u2713 Done', now: '\u2192 Next', running: '\u2026 Running', failed: '\u2717 Failed', waiting: 'Waiting', not_built: 'Not built yet'};
+let info = {backend: '', ready: false, demo_available: false}, current = null, timer = null;
+let decEdit = null;                   // the id of the process whose decisions form is open for a change
+const shownFiles = {};                // process id + '/' + conversion id -> the files fetched on request
+const openState = new Map();          // which collapsible blocks the person opened or closed, kept across repaints
+
+// Builds a node. Text always goes in as text, never as markup.
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+function table(heads, rows) {
+  return el('div', {class: 'scroll', tabindex: '0'}, el('table', null,
+    el('thead', null, el('tr', null, heads.map(h => el('th', {scope: 'col', text: h})))),
+    el('tbody', null, rows.map(r => el('tr', null, r.map(c => el('td', null, c == null ? '' : c)))))));
+}
+function kv(pairs) { return el('dl', {class: 'kv'}, pairs.filter(p => p[1] != null && p[1] !== '').map(p => [el('dt', {text: p[0]}), el('dd', null, p[1])])); }
+// A collapsible block that stays as the person left it when the panel around it is rebuilt.
+function det(key, summary, open, ...kids) {
+  const d = el('details', null, el('summary', {text: summary}), kids);
+  d.open = openState.has(key) ? openState.get(key) : !!open;
+  d.addEventListener('toggle', () => openState.set(key, d.open));
+  return d;
+}
+const num = (n) => (n == null ? '0' : Number(n).toLocaleString('en-US'));
+const tokensText = (t) => (t ? num(t.total) + ' in all, as the library reports them (prompt ' + num(t.prompt) + ', of which from cache ' + num(t.cached) + '; output ' + num(t.output) + '; thinking ' + num(t.thoughts) + ')' : '');
+const list = (v) => (Array.isArray(v) ? v : []);
+function evidenceBlock(key, ev) {      // what the loop's own saved transcript of a run shows
+  if (!ev || !ev.transcript_found) return null;
+  return det(key, 'What the loop\u2019s own saved transcript shows', false, kv([
+    ['Model that answered', list(ev.models).join(', ')],
+    ['Model steps', num(ev.model_steps)],
+    ['How-to files looked up', list(ev.skills_looked_up).join(', ') || 'none'],
+    ['Files opened', list(ev.files_viewed).join(', ') || 'none'],
+    ['Files written', list(ev.files_written).join(', ') || 'none'],
+    ['Asked for outside its own folders', list(ev.asked_for_outside_its_folders).join(', ') || 'nothing'],
+    ['Tokens in the transcript', 'fresh input ' + num(ev.input_tokens) + ', read from cache ' + num(ev.cache_read_tokens) + ', output ' + num(ev.output_tokens)],
+  ]));
+}
+const size = (b) => (b < 1000 ? b + ' bytes' : (b / 1000).toFixed(1) + ' KB');
+const when = (t) => (t ? t.replace('T', ' ').replace('Z', ' UTC') : '');
+function say(id, text) { const e = $(id); e.textContent = text || ''; e.hidden = !text; }
+function paint(id, signature, build) {            // rebuilds a panel only when its data changed
+  const box = $(id), sig = JSON.stringify(signature);
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig; box.replaceChildren(...[build()].flat().filter(Boolean));
+}
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let data = null; try { data = await r.json(); } catch (e) { /* not JSON */ }
+  if (!r.ok) throw new Error(data && data.error ? data.error : 'The server answered with an error (' + r.status + ').');
+  return data;
+}
+
+// ---- a small markdown reader. It only ever makes text nodes and a fixed set of elements. ----
+function inline(parent, text) {
+  const re = /`([^`]+)`|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*/g;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > at) parent.append(text.slice(at, m.index));
+    if (m[1] != null) parent.append(el('code', {text: m[1]}));
+    else { const n = el(m[2] != null ? 'strong' : 'em'); inline(n, m[2] != null ? m[2] : m[3]); parent.append(n); }
+    at = re.lastIndex;
+  }
+  if (at < text.length) parent.append(text.slice(at));
+}
+function cells(line) {                             // splits a table row on | but not inside `code`
+  const out = []; let cur = '', code = false;
+  const s = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\' && s[i + 1] === '|') { cur += '|'; i++; }
+    else if (c === '`') { code = !code; cur += c; }
+    else if (c === '|' && !code) { out.push(cur.trim()); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur.trim()); return out;
+}
+function markdown(src) {
+  const out = document.createDocumentFragment(), lines = String(src).replace(/\r\n?/g, '\n').split('\n');
+  const item = (l) => /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(l);
+  const isRule = (l) => /^\s*([-*_])(\s*\1){2,}\s*$/.test(l);
+  const isSep = (l) => l.includes('|') && /^[\s|:-]+$/.test(l) && l.includes('-');
+  const isTable = (i) => lines[i].includes('|') && i + 1 < lines.length && isSep(lines[i + 1]);
+  const isFence = (l) => /^\s*(```|~~~)/.exec(l);
+  const isHead = (l) => /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l);
+  let i = 0, m;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if ((m = isFence(line))) {
+      const body = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith(m[1])) body.push(lines[i++]);
+      i++; out.append(el('pre', {tabindex: '0'}, el('code', {text: body.join('\n')}))); continue;
+    }
+    if ((m = isHead(line))) { const h = el('h' + Math.min(6, m[1].length + 2)); inline(h, m[2]); out.append(h); i++; continue; }
+    if (isRule(line)) { out.append(el('hr')); i++; continue; }
+    if (isTable(i)) {
+      const head = cells(line), rows = []; i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) rows.push(cells(lines[i++]));
+      const fill = (tag, texts) => el('tr', null, texts.map(t => { const c = el(tag); inline(c, t); return c; }));
+      out.append(el('div', {class: 'scroll', tabindex: '0'}, el('table', null, el('thead', null, fill('th', head)), el('tbody', null, rows.map(r => fill('td', r))))));
+      continue;
+    }
+    if ((m = item(line))) {
+      const base = m[1].length, list = el(/\d/.test(m[2]) ? 'ol' : 'ul'); let last = null, sub = null;
+      while (i < lines.length) {
+        const it = isRule(lines[i]) ? null : item(lines[i]);
+        if (it && it[1].length >= base + 2 && last) {
+          if (!sub) { sub = el(/\d/.test(it[2]) ? 'ol' : 'ul'); last.append(sub); }
+          const li = el('li'); inline(li, it[3]); sub.append(li); i++;
+        } else if (it) { last = el('li'); inline(last, it[3]); list.append(last); sub = null; i++; }
+        else if (lines[i].trim() && /^\s{2,}/.test(lines[i]) && last && !isFence(lines[i])) {
+          const target = sub ? sub.lastChild : last; target.append(' '); inline(target, lines[i].trim()); i++;
+        } else if (!lines[i].trim() && i + 1 < lines.length && item(lines[i + 1]) && !isRule(lines[i + 1])) i++;
+        else break;
+      }
+      out.append(list); continue;
+    }
+    if (/^\s*>/.test(line)) {
+      const body = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) body.push(lines[i++].replace(/^\s*>\s?/, ''));
+      const p = el('p'); inline(p, body.join(' ')); out.append(el('blockquote', null, p)); continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !isFence(lines[i]) && !isHead(lines[i]) && !isRule(lines[i]) && !item(lines[i]) && !isTable(i) && !/^\s*>/.test(lines[i])) para.push(lines[i++].trim());
+    const p = el('p'); inline(p, para.join(' ')); out.append(p);
+  }
+  return out;
+}
+
+// ---- status and the list of processes ----
+async function loadStatus() {
+  try {
+    info = await api('/api/status');
+    const b = $('banner');
+    b.className = 'banner ' + (info.ready && info.backend === 'cloud' ? 'ok' : 'warn');
+    b.textContent = info.backend === 'practice' ? 'Practice mode: no AI is called and nothing is run in BigQuery. The analyze and convert steps write stand-ins made by plain code.'
+      : info.ready ? 'Connected to cloud project ' + info.project + '.' : 'Not connected yet. ' + info.why;
+    $('facts').textContent = 'Running on ' + info.where + ' as ' + info.runs_as + ' \u00b7 ' + info.library + ' \u00b7 agents work only inside ' + info.workspace;
+  } catch (err) { $('banner').className = 'banner warn'; $('banner').textContent = 'The page could not reach the server: ' + err.message; }
+}
+async function loadList() {
+  try {
+    const list = (await api('/api/processes')).processes;
+    $('plist').replaceChildren(...(list.length ? list.map(p => el('li', null,
+      el('button', {type: 'button', 'aria-current': current && current.id === p.id ? 'true' : 'false', onclick: () => openProcess(p.id)},
+        p.name, el('span', {class: 'where', text: p.stands_at + ' Created ' + when(p.created_at) + '.'}))))
+      : [el('li', {class: 'muted', text: 'No process yet. Create one below.'})]));
+    return list;
+  } catch (err) { say('err-list', err.message); return []; }
+}
+$('newform').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('err-list', '');
+  try { const p = await api('/api/processes', {name: $('newname').value}); $('newname').value = ''; show(p); loadList(); }
+  catch (err) { say('err-list', err.message); }
+});
+
+// ---- one process ----
+const lastRun = (p) => (p.runs.length ? p.runs[p.runs.length - 1] : null);
+const lastConv = (p) => (list(p.conversions).length ? p.conversions[p.conversions.length - 1] : null);
+const isConverting = (p) => !!(lastConv(p) && lastConv(p).status === 'running') || !!(p.progress && String(p.progress.run_id || '').startsWith('convert-'));
+const isRunning = (p) => !!p.progress || !!(lastRun(p) && lastRun(p).status === 'running') || isConverting(p);
+async function openProcess(id) {
+  clearTimeout(timer); say('err-list', '');
+  ['err-upload', 'err-run', 'err-approve', 'err-dec', 'err-exp', 'err-conv'].forEach(e => say(e, ''));
+  if (!id || !PROCESS_ID.test(id)) { current = null; $('proc').hidden = true; return; }
+  try { show(await api('/api/processes/' + id)); loadList(); }
+  catch (err) { current = null; $('proc').hidden = true; localStorage.removeItem('lab-process'); say('err-list', err.message); }
+}
+async function refresh(id) {
+  if (!current || current.id !== id) return;
+  try {
+    const p = await api('/api/processes/' + id);
+    if (!current || current.id !== id) return;
+    const was = isRunning(current); show(p); if (was && !isRunning(p)) loadList();
+  } catch (err) { say(current && current.approval ? 'err-conv' : 'err-run', 'The page could not reach the server: ' + err.message); timer = setTimeout(() => refresh(id), 4000); }
+}
+async function act(errId, button, path, body) {      // one POST on the current process
+  say(errId, ''); if (button) button.disabled = true;
+  try { show(await api('/api/processes/' + current.id + path, body)); loadList(); }
+  catch (err) { say(errId, err.message); if (button) button.disabled = false; }
+}
+async function upload(input) {
+  const files = [...input.files]; if (!files.length) return;
+  say('err-upload', '');
+  try {
+    const payload = []; for (const f of files) payload.push({name: f.name, text: await f.text()});
+    show(await api('/api/processes/' + current.id + '/files', {files: payload})); loadList();
+  } catch (err) { say('err-upload', err.message); } finally { input.value = ''; }
+}
+
+async function uploadChangeExpected(input) {
+  const files = [...input.files]; if (!files.length) return;
+  say('err-ch', '');
+  try {
+    const payload = []; for (const f of files) payload.push({name: f.name, text: await f.text()});
+    show(await api('/api/processes/' + current.id + '/change/expected', {files: payload})); loadList();
+  } catch (err) { say('err-ch', err.message); } finally { input.value = ''; }
+}
+async function uploadExpected(input) {
+  const files = [...input.files]; if (!files.length) return;
+  say('err-exp', '');
+  try {
+    const payload = []; for (const f of files) payload.push({name: f.name, text: await f.text()});
+    show(await api('/api/processes/' + current.id + '/expected', {files: payload})); loadList();
+  } catch (err) { say('err-exp', err.message); } finally { input.value = ''; }
+}
+async function recordDecisions(button, entries, name) {
+  say('err-dec', '');
+  if (!entries.length) { say('err-dec', 'Type at least one decision. Rows with an empty decision are not sent.'); return; }
+  button.disabled = true;
+  try { const p = await api('/api/processes/' + current.id + '/decisions', {entries, name}); decEdit = null; show(p); loadList(); }
+  catch (err) { say('err-dec', err.message); button.disabled = false; }
+}
+async function showFiles(button, pid, runId) {
+  say('err-conv', ''); button.disabled = true;
+  try { shownFiles[pid + '/' + runId] = (await api('/api/processes/' + pid + '/conversions/' + runId + '/files')).files || {}; if (current && current.id === pid) show(current); }
+  catch (err) { say('err-conv', err.message); button.disabled = false; }
+}
+const oneLine = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+
+// One row of the decisions form: what it is about (fixed text for a question of the plan, a box otherwise) and the decision.
+function decisionRow(about, hint, value, fixed) {
+  const d = el('textarea', {rows: '2', maxlength: '1000', 'aria-label': fixed ? 'Your decision on: ' + about.slice(0, 120) : 'The decision', placeholder: 'Your decision, in your own words. Leave empty to say nothing on this.'});
+  d.value = value || '';
+  let a = null;
+  if (!fixed) { a = el('input', {type: 'text', maxlength: '400', 'aria-label': 'What the decision is about', placeholder: 'What the decision is about', autocomplete: 'off'}); a.value = about || ''; }
+  const row = el('div', {class: 'drow'}, fixed ? el('p', {class: 'q', text: about}) : a,
+    hint ? el('p', {class: 'small muted', text: 'Why it matters: ' + hint}) : null, d);
+  row.entry = () => ({about: oneLine(fixed ? about : a.value), decision: oneLine(d.value)});
+  return row;
+}
+
+function stateBadge(state) {
+  return el('span', {class: 'badge ' + (state === 'SUCCEEDED' ? 'done' : state === 'FAILED' ? 'failed' : 'now'), text: state || 'unknown'});
+}
+const shown = (v) => (v === '' || v == null ? '(empty)' : String(v));
+
+// One attempt of a conversion: what the agent wrote was checked, compiled, run and compared.
+function attemptBlock(pid, c, a, isLast) {
+  const key = pid + '/' + c.run_id + '/a' + a.number, kids = [];
+  const passed = !a.verdict;
+  kids.push(el('p', null, el('span', {class: 'badge ' + (passed ? 'passed' : 'failed'), text: passed ? '\u2713 Passed' : '\u2717 Not passed'}), ' ' + (passed ? 'Every model ran, every output matches, and the agent\u2019s own tests passed.' : a.verdict)));
+  if (list(a.unusable).length) kids.push(el('p', {class: 'msg error', text: 'Not plain files of a sane size, so not taken: ' + a.unusable.join(', ')}));
+
+  const ck = a.check || {ok: false, problems: [], counts: {}}, n = ck.counts || {};
+  kids.push(el('h3', {text: 'Shape check (our code)'}));
+  kids.push(el('p', {class: 'small', text: (ck.ok ? 'Nothing missing. ' : 'The check found gaps. ') + (Object.keys(n).length ? (n.files || 0) + ' definition files: ' + (n.declarations || 0) + ' source tables, ' + (n.models || 0) + ' models, ' + (n.tests || 0) + ' tests. '
+    + (n.outputs || 0) + ' outputs named, ' + (n.run_parameters || 0) + ' run parameters. Rules and traps of the plan: ' + (n.built || 0) + ' built, ' + (n.left_out || 0) + ' left out with a reason. ' : '')
+    + 'The check looks at shape and coverage only, not at whether the SQL is right.'}));
+  if (!ck.ok && list(ck.problems).length) kids.push(el('ul', {class: 'small'}, ck.problems.map(x => el('li', {text: x}))));
+
+  kids.push(el('h3', {text: 'Compile (Dataform)'}));
+  if (!a.compile) kids.push(el('p', {class: 'small muted', text: 'The project was not sent to be compiled in this attempt.'}));
+  else if (a.compile.ok) kids.push(el('p', {class: 'small', text: 'The project compiled.'}));
+  else kids.push(el('p', {class: 'small', text: 'The project did not compile:'}), table(['File', 'What the compiler said'], list(a.compile.errors).map(e => [e.file || 'project', e.message || ''])));
+  const refs = a.cloud || {};
+  kids.push(kv([['Tables of this attempt start with', a.prefix ? el('code', {text: a.prefix}) : ''], ['Workspace', refs.workspace], ['Compilation', refs.compilation],
+    ['Run', refs.invocation], ['The run ended as', refs.state], ['Note', refs.note]]));
+
+  if (list(a.actions).length) {
+    kids.push(el('h3', {text: 'Run in BigQuery'}));
+    kids.push(table(['Model or test', 'Kind', 'Ended as', 'Table in BigQuery', 'Why it failed'], a.actions.map(x =>
+      [x.canonical, x.kind === 'assertion' ? 'test' : x.kind, stateBadge(x.state), x.name, x.failure || ''])));
+    kids.push(el('p', {class: 'small muted', text: 'A test passes when its query returns no rows. A model that depends on a failed one is skipped.'}));
+  }
+
+  if (list(a.comparisons).length) {
+    kids.push(el('h3', {text: 'Compared with the expected output (our code)'}));
+    kids.push(table(['Today\u2019s output', 'Model', 'Result', 'Rows expected', 'Rows the model made', 'Expected rows missing', 'Rows not expected', 'Rows that differ',
+      'Columns missing', 'Columns not expected', 'Columns that differ (rows)', 'Rows matched by', 'Notes'], a.comparisons.map(x => {
+      const r = x.result;
+      if (!r) return [x.today, x.model, [el('span', {class: 'badge failed', text: 'Could not be read'}), x.error ? ' ' + x.error : ''], '', '', '', '', '', '', '', '', '', ''];
+      const notes = list(r.notes).concat(r.column_order_differs ? ['The columns are the right ones, in a different order.'] : []);
+      return [x.today, x.model, el('span', {class: 'badge ' + (r.ok ? 'passed' : 'failed'), text: r.ok ? 'Matches' : 'Does not match'}),
+        num(r.expected_rows), num(r.actual_rows), num(r.rows_missing), num(r.rows_extra), num(r.rows_differing),
+        list(r.columns_missing).join(', '), list(r.columns_extra).join(', '),
+        Object.entries(r.differing_columns || {}).map(([col, rows]) => col + ' (' + num(rows) + ')').join(', '), r.matched_by || '', notes.join(' ')];
+    })));
+    kids.push(el('p', {class: 'small muted', text: 'Every row and every column is compared, as text. A missing value and an empty text count as the same. The order of rows is not compared.'}));
+    for (const x of a.comparisons) {
+      const rep = (a.owner_report || {})[x.today];
+      if (!x.result || x.result.ok || !rep) continue;
+      const rows = (v) => el('ul', {class: 'small'}, list(v).map(k => el('li', {text: list(k).map(shown).join(' | ')})));
+      const what = String(rep.matched_by || '').startsWith('the key') ? 'their keys' : 'whole rows';
+      kids.push(det(key + '/ex/' + x.today, 'Examples for ' + x.today + ' (shown to you only, never to the agent)', false,
+        kv([['Table in BigQuery', rep.table], ['Expected columns', list(rep.expected_columns).join(', ')], ['Columns the model made', list(rep.actual_columns).join(', ')]]),
+        list(rep.examples_missing).length ? [el('p', {class: 'small', text: 'Expected rows the model did not make (the first few, ' + what + '):'}), rows(rep.examples_missing)] : null,
+        list(rep.examples_extra).length ? [el('p', {class: 'small', text: 'Rows the model made that are not expected (the first few, ' + what + '):'}), rows(rep.examples_extra)] : null,
+        list(rep.examples_differing).length ? [el('p', {class: 'small', text: 'Values that differ (the first few):'}),
+          table(['Key', 'Column', 'Expected', 'The model made'], rep.examples_differing.map(d => [list(d.key).map(shown).join(' | '), d.column, shown(d.expected), shown(d.actual)]))] : null));
+    }
+  }
+
+  const turn = a.turn || {tool_calls: [], tokens: {}, reply: '', stop_reason: ''};
+  kids.push(el('h3', {text: 'The agent\u2019s turn'}));
+  kids.push(el('p', {class: 'small', text: list(turn.tool_calls).length + ' action(s), ' + num((turn.tokens || {}).total) + ' tokens, ' + (turn.stop_reason === 'UNSPECIFIED' ? 'ended by itself' : 'stopped: ' + turn.stop_reason)
+    + '. Files at this attempt: ' + Object.keys(a.files || {}).length + '.'}));
+  if (list(turn.tool_calls).length) kids.push(det(key + '/calls', 'What it did', false,
+    el('ol', {class: 'small'}, turn.tool_calls.map(t => el('li', {text: t.name + (t.path ? ' ' + t.path : '') + (t.error ? ' (error: ' + t.error + ')' : '')}))),
+    el('p', {class: 'small muted', text: 'A tool call the library refuses is not in this list.'})));
+  if (turn.reply) kids.push(el('div', {class: 'reply', text: turn.reply}));
+  if (a.feedback_sent) kids.push(det(key + '/fb', 'What the agent was told after this attempt', false,
+    el('p', {class: 'small muted', text: 'Made by plain code. It holds counts and column names only: never an expected row, an expected value or the key of an expected row.'}),
+    el('pre', {class: 'wrap', tabindex: '0', text: a.feedback_sent})));
+  const d = det(key, 'Attempt ' + a.number + ': ' + (passed ? 'passed' : a.verdict), isLast, kids);
+  d.className = 'attempt';
+  return d;
+}
+
+// One conversion: the convert agent's work and every test of it.
+function conversionCard(p, c) {
+  const word = c.status === 'passed' ? '\u2713 Passed' : c.status === 'failed' ? '\u2717 Failed' : '\u2026 Running';
+  const card = el('div', {class: 'card'}, el('div', {class: 'row'}, el('strong', {text: c.run_id}), el('span', {class: 'badge ' + c.status, text: word})));
+  const r = c.runner || {}, attempts = list(c.attempts);
+  card.append(kv([
+    ['Reason', c.reason], ['Started', when(c.started_at)], ['Took', c.seconds != null ? c.seconds + ' seconds' : ''],
+    ['Attempts', c.status === 'running' ? 'at most ' + c.max_attempts : attempts.length + ' used of ' + c.max_attempts + ' allowed'],
+    ['Tokens', tokensText(c.tokens)],
+    ['Budget', c.budget ? 'at most ' + num(c.budget.max_model_calls) + ' model calls and ' + num(c.budget.max_total_tokens) + ' tokens' : ''],
+    ['Loop', c.loop], ['Model', c.model], ['Agent files', c.agent ? c.agent + ', fingerprint ' + c.agent_files_fingerprint : ''],
+    ['Built from the plan of', c.plan_run_id],
+    ['What compiles and runs the code', r.runner], ['Runner\u2019s note', r.note], ['Dataform repository', r.repository],
+    ['Reads from dataset', r.source_dataset], ['Writes to dataset', r.target_dataset], ['The SQL runs as', r.sql_runs_as], ['Results are read as', r.results_read_as],
+  ]));
+  if (list(c.file_calls_outside_its_folders).length) card.append(el('p', {class: 'msg error', text: 'The agent reached files outside its own folders: ' + c.file_calls_outside_its_folders.join(', ')}));
+  if (list(c.outputs_not_compared).length) card.append(el('div', {class: 'banner warn', text: 'Not compared, because no expected file was added for them: ' + c.outputs_not_compared.join(', ') + '. A pass says nothing about these outputs.'}));
+  if (list(c.handed_over_files_changed).length) card.append(el('div', {class: 'banner warn', text: 'The agent changed files that plain code had handed to it: ' + c.handed_over_files_changed.join(', ')
+    + '. This does not change the test: the lab works from its own copies.'}));
+  const ev = evidenceBlock(p.id + '/' + c.run_id + '/ev', c.evidence_from_the_loops_transcript);
+  if (ev) card.append(ev);
+  if (c.status === 'running') card.append(el('p', {class: 'small muted', text: 'The attempts appear here when the conversion has ended.'}));
+  attempts.forEach((a, i) => card.append(attemptBlock(p.id, c, a, i === attempts.length - 1)));
+  if (c.status !== 'running') {
+    const got = shownFiles[p.id + '/' + c.run_id];
+    if (!got) card.append(el('div', {class: 'row'}, el('button', {type: 'button', class: 'plain', onclick: (e) => showFiles(e.target, p.id, c.run_id)}, 'Show the files'),
+      el('span', {class: 'small muted', text: Object.keys(c.files || {}).length + ' file(s) as the agent left them at the last attempt, from the lab\u2019s own copy. Nobody edited them.'})));
+    else {
+      const names = Object.keys(got).sort((x, y) => (x === 'conversion.json' ? -1 : y === 'conversion.json' ? 1 : x < y ? -1 : x > y ? 1 : 0));
+      card.append(el('h3', {text: 'The files (' + names.length + ')'}),
+        el('p', {class: 'small muted', text: 'As the agent left them at the last attempt, from the lab\u2019s own copy. Nobody edited them.'}),
+        ...(names.length ? names.map(name => det(p.id + '/' + c.run_id + '/f/' + name, name === 'conversion.json' ? name : 'dataform/' + name, false, el('pre', {tabindex: '0'}, el('code', {text: got[name]}))))
+          : [el('p', {class: 'muted', text: 'No file was kept for this conversion.'})]));
+    }
+  }
+  return card;
+}
+
+function show(p) {
+  current = p; $('proc').hidden = false;
+  localStorage.setItem('lab-process', p.id);
+  if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id);
+  const running = isRunning(p), converting = isConverting(p) && !list(p.conversions).some(c => c.kind === 'change' && c.status === 'running'), analyzing = running && !isConverting(p);
+  const planKey = p.plan ? [p.plan.run_id, p.plan.sha256] : null;
+  const expected = list(p.expected), allRuns = list(p.conversions), outputs = list(p.todays_outputs);
+  const conversions = allRuns.filter(c => c.kind !== 'change'), changeRuns = allRuns.filter(c => c.kind === 'change');
+  const changing = changeRuns.some(c => c.status === 'running');
+  const fixed = list(p.checkins).some(c => c.status === 'done');   // a result is checked in: what it was built and tested with is fixed
+  if (decEdit && decEdit !== p.id) decEdit = null;
+  $('pname').textContent = p.name;
+  $('stands').textContent = p.stands_at;
+  $('steps').replaceChildren(...p.steps.map(s => el('li', {class: s.status},
+    el('span', {class: 'name', text: s.number + '. ' + s.name}), el('span', {class: 'badge ' + s.status, text: STATUS_WORDS[s.status] || s.status}),
+    el('span', {class: 'who', text: s.who}), el('span', {text: s.makes}))));
+
+  paint('p-files', [p.id, p.files, p.runs.length, info.demo_available], () => {
+    const locked = p.runs.length > 0;
+    return [
+      p.files.length ? table(['File', 'Kind', 'Size', 'Came from', 'Added'], p.files.map(f => [f.name, f.kind, size(f.bytes), f.source === 'demo' ? 'the demo set' : 'upload', when(f.added_at)]))
+        : el('p', {class: 'muted', text: 'No files yet. Upload the workflow files of one process, and the hand-over note if there is one.'}),
+      locked ? el('p', {class: 'small muted', text: 'An agent has worked on these files, so they can no longer be changed. Start a new process to use other files.'}) : null,
+      el('div', {class: 'row'},
+        el('label', {for: 'pick', text: 'Add files (.yxmd, .yxwz, .yxmc, .md, .txt)'}),
+        el('input', {id: 'pick', type: 'file', multiple: true, accept: '.yxmd,.yxwz,.yxmc,.md,.txt', disabled: locked, onchange: (e) => upload(e.target)}),
+        info.demo_available ? el('button', {type: 'button', class: 'plain', disabled: locked || p.files.length > 0, onclick: (e) => act('err-upload', e.target, '/demo', {})}, 'Load the demo set') : null),
+      info.demo_available ? el('p', {class: 'small muted', text: 'The demo set is three workflow files and one hand-over note. Nothing else is copied.'}) : null,
+    ];
+  });
+
+  paint('p-inv', [p.id, p.inventory_read], () => {
+    const inv = p.inventory;
+    if (!inv) return el('p', {class: 'muted', text: 'Nothing to read yet. The files are read as soon as they are uploaded.'});
+    const off = inv.workflows.flatMap(w => w.switched_off.map(o => [w.name, 'tool ' + o.tool_id, o.kind, o.note]));
+    const io = (w, a, b) => [...w[a].map(x => 'table ' + x), ...w[b].map(x => 'file ' + x)].join(', ') || 'nothing';
+    return [
+      el('p', {class: 'small muted', text: 'Read ' + when(p.inventory_read.read_at) + ': ' + p.inventory_read.workflows + ' workflow file(s), ' + p.inventory_read.tools + ' tools. The agent starts from this list.'}),
+      table(['Workflow', 'Tools', 'Logic steps switched on', 'In the database', 'In Alteryx', 'Reads', 'Writes'], inv.workflows.map(w =>
+        [w.name, w.tool_count, w.logic_tools_switched_on, w.in_database, w.in_alteryx, io(w, 'tables_read', 'files_read'), io(w, 'tables_written', 'files_written')])),
+      inv.workflows.some(w => w.unread_kinds.length) ? el('p', {class: 'msg error', text: 'Kinds of tool the reader does not understand yet: ' + inv.workflows.flatMap(w => w.unread_kinds).join(', ')}) : null,
+      el('h3', {text: 'Switched-off steps'}),
+      off.length ? table(['Workflow', 'Tool', 'Kind', 'Note'], off) : el('p', {class: 'muted', text: 'None.'}),
+      el('h3', {text: 'The chain'}),
+      inv.chain.length ? table(['From', 'To', 'Through'], inv.chain.map(c => [c.from, c.to, c.through + ' ' + c.name])) : el('p', {class: 'muted', text: 'No link between the workflows was found.'}),
+      el('h3', {text: 'Values typed in by hand'}),
+      inv.typed_values.length ? table(['Workflow', 'Tool', 'Kind', 'Values', 'Step is'], inv.typed_values.map(v =>
+        [v.workflow, 'tool ' + v.tool_id, v.kind, v.values.join(', '), v.switched_off ? 'SWITCHED OFF' : 'on'])) : el('p', {class: 'muted', text: 'None.'}),
+    ];
+  });
+
+  paint('p-run', [p.id, p.runs, analyzing ? p.progress : null, analyzing, running, p.approval, !!p.inventory, info.ready, info.backend], () => {
+    const out = [];
+    if (!p.approval) {
+      const cannot = !p.inventory ? 'Upload at least one workflow file first.' : info.backend !== 'practice' && !info.ready ? 'Not connected to a cloud project, so the agent cannot run.' : '';
+      out.push(el('div', {class: 'row'},
+        el('button', {type: 'button', disabled: running || !!cannot, onclick: (e) => act('err-run', e.target, '/analyze', {})}, p.runs.length ? 'Run the analyze agent again' : 'Run the analyze agent'),
+        el('span', {class: 'small muted', text: cannot || (info.backend === 'practice' ? 'Practice mode: no AI is called and no tokens are used.'
+          : 'This calls the model in project ' + info.project + ' and costs tokens. The agent has a budget. A run takes a few minutes.')})));
+    }
+    if (analyzing) {
+      const pr = p.progress || {turn: 'task', actions: []};
+      out.push(el('div', {class: 'banner warn', role: 'status'}, 'The agent is working (' + (pr.turn === 'repair' ? 'repair turn: plain code found gaps and sent them back' : 'first turn') + '). ' + pr.actions.length + ' action(s) so far. This page checks every 2 seconds.'));
+      if (pr.actions.length) out.push(el('ol', {class: 'small'}, pr.actions.map(a => el('li', {text: a}))));
+    }
+    if (!p.runs.length) out.push(el('p', {class: 'muted', text: 'No run yet.'}));
+    for (const r of [...p.runs].reverse()) {
+      const t = r.tokens, word = r.status === 'passed' ? '\u2713 Passed the check' : r.status === 'failed' ? '\u2717 Failed' : '\u2026 Running';
+      const card = el('div', {class: 'card'}, el('div', {class: 'row'}, el('strong', {text: r.run_id}), el('span', {class: 'badge ' + r.status, text: word})));
+      card.append(kv([
+        ['Reason', r.reason], ['Started', when(r.started_at)], ['Took', r.seconds != null ? r.seconds + ' seconds' : ''],
+        ['Tokens', tokensText(t)],
+        ['Budget', r.budget ? 'at most ' + num(r.budget.max_model_calls) + ' model calls and ' + num(r.budget.max_total_tokens) + ' tokens' : ''],
+        ['Loop', r.loop], ['Model', r.model], ['Agent files', r.agent ? r.agent + ', fingerprint ' + r.agent_files_fingerprint : ''],
+        ['Other files it wrote', r.other_files && r.other_files.length ? r.other_files.join(', ') : ''],
+      ]));
+      const ev = evidenceBlock(p.id + '/' + r.run_id + '/ev', r.evidence_from_the_loops_transcript);
+      if (ev) card.append(ev);
+      if (r.check && r.status !== 'running') {
+        const c = r.check.counts || {};
+        card.append(el('p', {class: 'small', text: r.check.ok ? 'Plan check by plain code: nothing missing. ' + (c.tool_coverage || 0) + ' of ' + (c.tools_in_inventory || 0) + ' tools accounted for, '
+          + (c.rules || 0) + ' rules, ' + (c.traps || 0) + ' traps, ' + (c.tests || 0) + ' tests, ' + (c.models || 0) + ' models. The check looks at shape and coverage only, not at whether the plan is right.' : 'Plan check by plain code found:'}));
+        if (!r.check.ok) card.append(el('ul', {class: 'small'}, r.check.problems.map(x => el('li', {text: x}))));
+      }
+      (r.turns || []).forEach((turn, n) => card.append(el('details', null,
+        el('summary', {text: 'Turn ' + (n + 1) + ' (' + (turn.kind === 'repair' ? 'repair, asked for by plain code' : 'the task') + '): ' + turn.tool_calls.length + ' action(s), ' + num(turn.tokens.total) + ' tokens, '
+          + (turn.stop_reason === 'UNSPECIFIED' ? 'ended by itself' : 'stopped: ' + turn.stop_reason)}),
+        turn.tool_calls.length ? el('ol', {class: 'small'}, turn.tool_calls.map(c => el('li', {text: c.name + (c.path ? ' ' + c.path : '') + (c.error ? ' (error: ' + c.error + ')' : '')}))) : null,
+        el('p', {class: 'small muted', text: 'A tool call the library refuses is not in this list.'}),
+        turn.reply ? el('div', {class: 'reply', text: turn.reply}) : null)));
+      out.push(card);
+    }
+    return out;
+  });
+
+  paint('p-plan', [p.id, planKey], () => {
+    if (!p.plan) return el('p', {class: 'muted', text: 'No plan yet. It appears here when a run of the analyze agent has passed the check.'});
+    const doc = el('div', {class: 'doc'}); doc.append(markdown(p.plan.document));
+    return [
+      el('p', {class: 'small muted', text: 'Written by the agent in ' + p.plan.run_id + '. Shown from the lab\u2019s own copy, taken when the run ended. Nobody edited it. Fingerprint of the document: ' + p.plan.sha256['plan.md'].sha256.slice(0, 16) + '.'}),
+      doc,
+      el('details', null, el('summary', {text: 'The same plan as data (plan.json, ' + size(p.plan.sha256['plan.json'].bytes) + ')'}),
+        el('pre', {tabindex: '0'}, el('code', {text: JSON.stringify(p.plan.data, null, 2)}))),
+    ];
+  });
+
+  paint('p-approve', [p.id, p.approval, planKey, running], () => {
+    const a = p.approval;
+    if (a) return [el('p', null, el('span', {class: 'badge done', text: '\u2713 Approved'}), ' The plan is fixed.'),
+      kv([['Approved by', a.approved_by], ['When', when(a.approved_at)], ['Plan from', a.run_id], ['Fingerprint of the document', el('code', {text: a.plan_md_sha256})],
+        ['Fingerprint of the data', el('code', {text: a.plan_json_sha256})], ['Note', a.note]])];
+    if (!p.plan) return el('p', {class: 'muted', text: 'There is no plan to approve yet.'});
+    const name = el('input', {id: 'approver', type: 'text', maxlength: '80', autocomplete: 'off'});
+    return [
+      el('p', {text: 'Read the plan above first. Approving fixes the plan: it cannot be changed or run again in this process. Your name and the time are recorded.'}),
+      el('form', {class: 'row', onsubmit: (e) => { e.preventDefault(); act('err-approve', e.target.querySelector('button'), '/approve',
+        {name: name.value, run_id: p.plan.run_id, plan_md_sha256: p.plan.sha256['plan.md'].sha256}); }},
+        el('label', {for: 'approver', text: 'Your name'}), name, el('button', {type: 'submit', disabled: running}, 'Approve the plan')),
+    ];
+  });
+
+  // ---- slice 2b: shown once the plan is approved ----
+  for (const id of ['s-dec', 's-exp', 's-conv', 's-ci']) $(id).hidden = !p.approval;
+  $('s-ch').hidden = !(list(p.checkins).some(c => c.status === 'done') || list(p.changes).length);
+  if (p.approval) {
+    const editing = !p.decisions || decEdit === p.id;
+    const questions = p.plan && p.plan.data && Array.isArray(p.plan.data.open_questions)
+      ? p.plan.data.open_questions.filter(q => q && typeof q.question === 'string' && oneLine(q.question)) : [];
+
+    paint('p-dec', [p.id, p.decisions, planKey, converting, editing, fixed], () => {
+      const d = p.decisions, out = [];
+      out.push(el('p', {class: 'small muted', text: 'Your answers to what the plan leaves open. They are handed to the convert agent as data. Where a decision and the plan disagree, the decision wins. The approved plan itself is not edited.'}));
+      if (d && !editing) {
+        out.push(table(['About', 'Decision'], list(d.entries).map(e => [e.about, e.decision])));
+        out.push(kv([['Recorded by', d.recorded_by], ['When', when(d.recorded_at)], ['How it came in', d.source], ['Note', d.note]]));
+        if (fixed) out.push(el('p', {class: 'small muted', text: 'A result built on these decisions is checked in, so they are fixed. To alter the result, ask for a change in step 8.'}));
+        else if (converting) out.push(el('p', {class: 'small muted', text: 'The convert agent is working, so the decisions cannot be changed now.'}));
+        else out.push(el('div', {class: 'row'}, el('button', {type: 'button', class: 'plain', onclick: () => { decEdit = p.id; say('err-dec', ''); show(current); }}, 'Change'),
+          el('span', {class: 'small muted', text: 'A change applies to the next conversion. A conversion that has ended keeps the decisions it was given.'})));
+        return out;
+      }
+      if (converting) { out.push(el('p', {class: 'small muted', text: 'The convert agent is working. Wait for it to finish.'})); return out; }
+      const recorded = new Map(list(d && d.entries).map(e => [e.about, e.decision]));
+      const rowsBox = el('div'), asked = new Set();
+      for (const q of questions) {
+        const about = oneLine(q.question).slice(0, 400);
+        if (asked.has(about)) continue;
+        asked.add(about);
+        rowsBox.append(decisionRow(about, typeof q.why_it_matters === 'string' ? oneLine(q.why_it_matters) : '', recorded.get(about) || '', true));
+      }
+      for (const [about, decision] of recorded) if (!asked.has(about)) rowsBox.append(decisionRow(about, '', decision, false));
+      if (!rowsBox.children.length) rowsBox.append(decisionRow('', '', '', false));
+      const name = el('input', {id: 'decider', type: 'text', maxlength: '80', autocomplete: 'off'});
+      if (d && d.recorded_by) name.value = d.recorded_by;
+      out.push(el('p', {class: 'small', text: questions.length ? 'The plan asks ' + questions.length + ' question(s). Answer the ones you want to decide; rows with an empty decision are not sent. Add any other decision below, for example whether the result must be the same rows as today.'
+        : 'The plan lists no open question' + (p.plan ? '.' : ' that can be shown (the plan is not available).') + ' Type each decision with what it is about.'}));
+      out.push(el('form', {onsubmit: (e) => { e.preventDefault();
+          recordDecisions(e.target.querySelector('button[type=submit]'), [...rowsBox.children].map(r => r.entry()).filter(x => x.decision), name.value); }},
+        rowsBox,
+        el('div', {class: 'row'}, el('button', {type: 'button', class: 'plain', onclick: () => { const r = decisionRow('', '', '', false); rowsBox.append(r); r.querySelector('input').focus(); }}, 'Add another decision')),
+        el('div', {class: 'row'}, el('label', {for: 'decider', text: 'Your name'}), name, el('button', {type: 'submit'}, 'Record decisions'),
+          d ? el('button', {type: 'button', class: 'plain', onclick: () => { decEdit = null; say('err-dec', ''); show(current); }}, 'Cancel') : null)));
+      return out;
+    });
+
+    paint('p-exp', [p.id, outputs, expected, converting, info.demo_available, fixed], () => {
+      const by = new Map(expected.map(e => [e.stands_for, e]));
+      return [
+        el('p', {class: 'small muted', text: 'The expected outputs are kept in the lab\u2019s own record and are never placed where an agent can read them. Plain code compares the result with them, every row and every column.'}),
+        outputs.length ? table(['Today\u2019s output', 'Table or file', 'Written by', 'Expected output added'], outputs.map(o => {
+          const e = by.get(o.name);
+          return [o.name, o.kind, o.workflow, e ? e.name + ': ' + num(e.rows) + ' rows, ' + num(e.columns) + ' columns, from ' + (e.source === 'demo' ? 'the demo' : 'upload') + ', ' + when(e.added_at)
+            : el('span', {class: 'badge', text: 'Not added yet'})];
+        })) : el('p', {class: 'muted', text: 'Today\u2019s workflows write no table or file that the reader found.'}),
+        el('div', {class: 'row'},
+          el('label', {for: 'pick-exp', text: 'Add expected outputs (.csv, with a header line)'}),
+          el('input', {id: 'pick-exp', type: 'file', multiple: true, accept: '.csv', disabled: converting || fixed, onchange: (e) => uploadExpected(e.target)}),
+          info.demo_available ? el('button', {type: 'button', class: 'plain', disabled: converting || fixed, onclick: (e) => act('err-exp', e.target, '/expected-demo', {})}, 'Load the demo\u2019s expected outputs') : null),
+        fixed ? el('p', {class: 'small muted', text: 'A result tested with these expected outputs is checked in, so they are fixed. A change (step 8) has expected outputs of its own.'}) : null,
+        el('p', {class: 'small muted', text: 'A file stands for the output that has the same name before the ending: results.csv stands for the table results or the file results.csv. Adding a file again replaces the earlier one.'
+          + (converting ? ' The convert agent is working, so nothing can be added now.' : '')}),
+      ];
+    });
+
+    paint('p-conv', [p.id, conversions.length, !!p.decisions, expected.length, running, converting, converting ? p.progress : null, info.ready, info.backend, info.project, fixed], () => {
+      const out = [];
+      const cannot = fixed ? 'A result of this process is checked in. To alter it, ask for a change in step 8; to convert from the plan again, start a new process.'
+        : !p.decisions ? 'Record your decisions first (the card above).' : !expected.length ? 'Add the expected outputs first (the card above).'
+        : running ? (converting ? 'The convert agent is working.' : 'A run is in progress.') : info.backend !== 'practice' && !info.ready ? 'Not connected to a cloud project, so the agent cannot run.' : '';
+      out.push(el('div', {class: 'row'},
+        el('button', {type: 'button', disabled: !!cannot, onclick: (e) => act('err-conv', e.target, '/convert', {})}, conversions.length ? 'Start a new conversion' : 'Start the conversion'),
+        cannot ? el('span', {class: 'small muted', text: cannot}) : null));
+      out.push(info.backend === 'practice'
+        ? el('div', {class: 'banner warn', text: 'Practice mode: no AI is called and nothing is compiled or run in BigQuery. The files are stand-ins made by plain code, and the comparison shown is not a test of any code. It only shows how the page behaves.'})
+        : el('p', {class: 'small muted', text: 'This calls the model in project ' + (info.project || '(none)') + ' and costs tokens; the agent has a budget. Plain code then has the agent\u2019s SQL compiled by Dataform and run in BigQuery, and compares every output with the expected output. '
+          + 'If a test fails the agent is told what failed, in counts and column names only, and tries again. After the allowed attempts a person takes over. A conversion can take many minutes.'}));
+      if (converting) {
+        const pr = p.progress || {turn: 'starting', actions: []}, acts = list(pr.actions), tail = acts.slice(-12);
+        out.push(el('div', {class: 'banner warn', role: 'status'}, 'The convert agent is working (' + (pr.turn || 'starting') + '). ' + acts.length + ' action(s) so far. This page checks every 2 seconds.'));
+        if (tail.length) out.push(el('ol', {class: 'small', start: String(acts.length - tail.length + 1)}, tail.map(a => el('li', {text: a}))));
+      }
+      return out;
+    });
+
+    paint('p-convs', [p.id, conversions, Object.keys(shownFiles).filter(k => k.startsWith(p.id + '/'))], () =>
+      conversions.length ? [...conversions].reverse().map(c => conversionCard(p, c)) : el('p', {class: 'muted', text: 'No conversion yet.'}));
+
+    // ---- slice 2c: check in ----
+    const checkins = list(p.checkins);
+    const can = p.can_check_in || {ok: false, why: ''}, tested = !!can.ok;
+    paint('p-ci', [p.id, checkins, can, running, info.checkin_remote, info.checkin_repository], () => {
+      const out = [el('p', {class: 'small', text: 'Plain code puts the approved plan, your decisions, the converted code exactly as it was tested, and the test report (counts only) into one folder of one repository. '
+        + 'The expected outputs and example rows are never checked in. The commit carries the name and email you give here, and no other author or mention.'})];
+      if (!info.checkin_remote) out.push(el('div', {class: 'banner warn', text: 'No repository for check-ins is set up on this server yet, so nothing can be checked in.'}));
+      else out.push(kv([['Repository', info.checkin_repository], ['Branch', 'main'], ['Folder in the repository', p.id]]));
+      const who = el('input', {id: 'ci-who', type: 'text', maxlength: '80', autocomplete: 'off'});
+      const name = el('input', {id: 'ci-name', type: 'text', maxlength: '80', autocomplete: 'off'});
+      const email = el('input', {id: 'ci-email', type: 'email', maxlength: '254', autocomplete: 'off'});
+      const button = el('button', {type: 'submit', disabled: !tested || running || !info.checkin_remote}, 'Check in');
+      out.push(el('form', {class: 'row', onsubmit: (e) => { e.preventDefault(); act('err-ci', button, '/checkin', {who: who.value, name: name.value, email: email.value}); }},
+        el('label', {for: 'ci-who', text: 'Your name'}), who,
+        el('label', {for: 'ci-name', text: 'Author name on the commit (a person\u2019s name, not a title)'}), name,
+        el('label', {for: 'ci-email', text: 'Author email on the commit'}), email, button));
+      out.push(el('p', {class: 'small muted', text: tested ? 'Ready to check in: ' + can.what + ', as tested in ' + can.run_id + '.' : (can.why || 'Only a result that passed its test can be checked in.')}));
+      for (const c of [...checkins].reverse()) {
+        const done = c.status === 'done';
+        let commit = el('code', {text: c.commit || ''});
+        const found = /^https:\/\/github\.com\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.git$/.test(c.remote || '') && /^[0-9a-f]{40}$/.test(c.commit || '');
+        if (done && found) commit = el('a', {href: c.remote.slice(0, -4) + '/commit/' + c.commit, target: '_blank', rel: 'noopener noreferrer', text: c.commit.slice(0, 10)});
+        out.push(el('h3', {text: c.checkin_id + (done ? ': checked in' : ': did not go through')}), kv([
+          ['Result', done ? '\u2713 Pushed' : c.reason], ['Repository', c.repository], ['Branch', c.branch], ['Folder', c.folder],
+          ['Commit', c.commit ? commit : ''], ['Of conversion', c.conversion], ['Files', String(c.files)],
+          ['Checked in by', c.checked_in_by], ['Name and email on the commit', c.commit_name + ' <' + c.commit_email + '>'], ['When', when(c.at)]]));
+      }
+      return out;
+    });
+
+    // ---- slice 2d: one change in plain words ----
+    const open = p.open_change || null, changes = list(p.changes);
+    const openRuns = open ? changeRuns.filter(c => c.change_id === open.change_id) : [];
+    const openExpected = open ? list(open.expected) : [];
+    paint('p-ch', [p.id, changes, open, openRuns.length, running, changing, changing ? p.progress : null, outputs, info.ready, info.backend, info.demo_change, info.project], () => {
+      const out = [el('p', {class: 'small', text: 'Describe one change in plain words. The change agent starts from the files that were tested and checked in, and makes that change and nothing else. '
+        + 'Plain code then tests it like the first result, against the expected outputs of the change: every output, also those the change should not move. '
+        + 'For the one thing it names, the change goes before your earlier decisions and before the plan. The plan itself is not edited.'})];
+      const done = changes.filter(c => c.status === 'checked_in'), gone = changes.filter(c => c.status === 'withdrawn');
+      if (gone.length) out.push(el('p', {class: 'small muted', text: 'Withdrawn, never checked in: ' + gone.map(c => c.change_id + ' (\u201c' + c.text + '\u201d, withdrawn by ' + c.withdrawn_by + ')').join('; ') + '.'}));
+      if (done.length) out.push(el('h3', {text: 'Changes already checked in'}), table(['Change', 'In plain words', 'Asked by', 'Checked in'],
+        done.map(c => [c.change_id, c.text, c.requested_by + ', ' + when(c.requested_at), when(c.checked_in_at)])));
+      const canReword = !open || !openRuns.length;
+      if (open) out.push(el('h3', {text: open.change_id + ': asked for'}), kv([['In plain words', open.text], ['Asked by', open.requested_by], ['When', when(open.requested_at)], ['Note', open.note]]));
+      if (canReword && !running) {
+        const text = el('textarea', {id: 'ch-text', rows: '3', maxlength: '1000', placeholder: 'The change, in your own words. One change at a time.'});
+        if (open) text.value = open.text;
+        const name = el('input', {id: 'ch-name', type: 'text', maxlength: '80', autocomplete: 'off'});
+        out.push(el('form', {class: 'col', onsubmit: (e) => { e.preventDefault(); act('err-ch', e.target.querySelector('button[type=submit]'), '/change', {text: text.value, name: name.value}); }},
+          el('label', {for: 'ch-text', text: open ? 'Reword the change (this removes the expected outputs added for it)' : 'The change'}), text,
+          el('div', {class: 'row'}, el('label', {for: 'ch-name', text: 'Your name'}), name,
+            el('button', {type: 'submit'}, open ? 'Reword the change' : 'Ask for this change'),
+            info.demo_change ? el('button', {type: 'button', class: 'plain', onclick: () => { text.value = info.demo_change; }}, 'Use the demo\u2019s example') : null)));
+      }
+      if (open) {
+        out.push(el('h3', {text: 'What the change is compared with'}),
+          el('p', {class: 'small', text: 'The expected outputs of the change are a set of their own, kept in the lab\u2019s own record and never placed where an agent can read them. Every output needs one, also the outputs the change should not move.'}),
+          table(['Today\u2019s output', 'Written by', 'Expected output of the change'], outputs.map(o => {
+            const e = openExpected.find(x => x.stands_for === o.name);
+            return [o.name, o.workflow, e ? e.name + ': ' + e.rows + ' rows, ' + e.columns + ' columns, ' + (e.source === 'demo' ? 'from the demo' : 'uploaded') : 'Not added yet'];
+          })));
+        if (!running) {
+          const pick = el('input', {id: 'ch-files', type: 'file', multiple: true, accept: '.csv', onchange: (e) => uploadChangeExpected(e.target)});
+          out.push(el('div', {class: 'row'}, el('label', {for: 'ch-files', text: 'Add expected outputs of the change (.csv, with a header line)'}), pick,
+            info.demo_change ? el('button', {type: 'button', class: 'plain', onclick: (e) => act('err-ch', e.target, '/change/expected', {demo: true})}, 'Load the demo\u2019s expected outputs for its example change') : null));
+        }
+        const missing = outputs.filter(o => !openExpected.some(x => x.stands_for === o.name)).length;
+        const cannot = missing ? 'Add the expected outputs of the change first (' + missing + ' still missing).'
+          : running ? (changing ? 'The change agent is working.' : 'A run is in progress.') : info.backend !== 'practice' && !info.ready ? 'Not connected to a cloud project, so the agent cannot run.' : '';
+        out.push(el('div', {class: 'row'},
+          el('button', {type: 'button', disabled: !!cannot, onclick: (e) => act('err-ch', e.target, '/change/start', {})}, openRuns.length ? 'Start the change again' : 'Start the change'),
+          cannot ? el('span', {class: 'small muted', text: cannot}) : null));
+        out.push(info.backend === 'practice'
+          ? el('div', {class: 'banner warn', text: 'Practice mode: no AI is called and nothing is compiled or run in BigQuery. The stand-in adds one comment line and changes nothing; the comparison shown is not a test of any code. A practice run does not count.'})
+          : el('p', {class: 'small muted', text: 'This calls the model in project ' + (info.project || '(none)') + ' and costs tokens; the agent has a budget. Plain code then has the changed project compiled by Dataform and run in BigQuery, and compares every output with the expected output of the change.'}));
+        if (!running) {
+          const wname = el('input', {id: 'ch-wname', type: 'text', maxlength: '80', autocomplete: 'off'});
+          out.push(el('form', {class: 'row', onsubmit: (e) => { e.preventDefault(); act('err-ch', e.target.querySelector('button'), '/change/withdraw', {name: wname.value}); }},
+            el('label', {for: 'ch-wname', text: 'To give this change up: your name'}), wname, el('button', {type: 'submit', class: 'plain'}, 'Withdraw this change'),
+            el('span', {class: 'small muted', text: 'Nothing of it is checked in. The repository stays as it is.'})));
+        }
+        if (changing) {
+          const pr = p.progress || {turn: 'starting', actions: []}, acts = list(pr.actions), tail = acts.slice(-12);
+          out.push(el('div', {class: 'banner warn', role: 'status'}, 'The change agent is working (' + (pr.turn || 'starting') + '). ' + acts.length + ' action(s) so far. This page checks every 2 seconds.'));
+          if (tail.length) out.push(el('ol', {class: 'small', start: String(acts.length - tail.length + 1)}, tail.map(a => el('li', {text: a}))));
+        }
+      }
+      return out;
+    });
+    paint('p-chruns', [p.id, changeRuns, Object.keys(shownFiles).filter(k => k.startsWith(p.id + '/'))], () =>
+      [...changeRuns].reverse().map(c => {
+        const last = list(c.attempts)[list(c.attempts).length - 1], d = (last && last.changed_against_base) || null;
+        const files = d ? [...list(d.changed).map(n => 'changed: ' + n), ...list(d.added).map(n => 'added: ' + n), ...list(d.removed).map(n => 'removed: ' + n)] : [];
+        return [el('h3', {text: (c.change_id || 'change') + ', run ' + c.run_id + ': \u201c' + (c.change_text || '') + '\u201d'}),
+          el('p', {class: 'small', text: 'Started from the files tested in ' + (c.based_on || '') + '. Files that differ from that base after the last attempt, as plain code found them: ' + (files.length ? '' : 'none.')}),
+          files.length ? el('ul', {class: 'small'}, files.map(f => el('li', {text: f}))) : null,
+          conversionCard(p, c)];
+      }));
+  }
+
+  clearTimeout(timer);
+  if (running) timer = setTimeout(() => refresh(p.id), 2000);
+}
+
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (!current || current.id !== id) openProcess(id); });
+(async () => {
+  await loadStatus();
+  const list = await loadList(), wanted = location.hash.slice(1) || localStorage.getItem('lab-process');
+  if (wanted && list.some(p => p.id === wanted)) openProcess(wanted);
+})();
+</script>
+</body>
+</html>

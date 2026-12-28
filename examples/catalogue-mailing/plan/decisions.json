@@ -1,0 +1,19 @@
+{
+ "recorded_by": "The owner, in chat",
+ "recorded_at": "2026-12-18T14:56:01Z",
+ "how_it_came_in": "typed in by the builder session from the owner's answers in chat on 2026-12-18; not typed on the page by the owner",
+ "decisions": [
+  {
+   "about": "Should the converted SQL give the same rows as today, or build the changes the plan proposes (address picking, tie-breaking)?",
+   "decision": "Same rows as today. The plan's proposed changes are not built."
+  },
+  {
+   "about": "How will do_not_contact.csv be loaded into BigQuery, and should matching remain case- and trailing-space-sensitive?",
+   "decision": "Load the do-not-contact file as a table. In the real solution, the user is asked to provide the flat file as input or to load the data to a table for executing the test cases."
+  },
+  {
+   "about": "Should staff members (member_type = 'STAFF') continue to be mailed?",
+   "decision": "Staff stay mailed as today."
+  }
+ ]
+}

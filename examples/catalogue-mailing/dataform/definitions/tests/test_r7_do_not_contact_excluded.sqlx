@@ -1,0 +1,13 @@
+-- Proves R7, T6, T7, and T8: no candidate matches do_not_contact on exact (last_name, line1, postcode) regardless of added_date.
+config {
+  type: "assertion",
+  description: "Fail if any candidate after exclusions matches a row in do_not_contact on last_name, line1, and postcode."
+}
+
+SELECT
+  c.member_id
+FROM ${ref("int_candidates_after_exclusions")} AS c
+INNER JOIN ${ref("do_not_contact")} AS dnc
+  ON dnc.last_name = c.last_name
+ AND dnc.line1 = c.mail_line1
+ AND dnc.postcode = c.mail_postcode

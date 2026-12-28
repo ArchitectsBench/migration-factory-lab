@@ -1,0 +1,14 @@
+-- Proves R9 and T10: mail_group is 'CONTROL' strictly when MOD(member_id, 10) = 0 and 'MAIL' otherwise.
+config {
+  type: "assertion",
+  description: "Fail if any row in int_deduped_candidates has a mail_group that disagrees with MOD(member_id, 10) = 0."
+}
+
+SELECT
+  member_id,
+  mail_group
+FROM ${ref("int_deduped_candidates")}
+WHERE member_id IS NULL
+   OR mail_group IS NULL
+   OR (MOD(member_id, 10) = 0 AND mail_group != 'CONTROL')
+   OR (MOD(member_id, 10) != 0 AND mail_group != 'MAIL')

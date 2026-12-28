@@ -1,0 +1,18 @@
+-- Carries rule R10: outputs rows routed to the held-back control group (mail_group = 'CONTROL').
+config {
+  type: "table",
+  description: "Held-back control group rows where mail_group = 'CONTROL' (9 columns)."
+}
+
+SELECT
+  member_id,
+  first_name,
+  last_name,
+  mail_line1,
+  mail_city,
+  mail_state,
+  mail_postcode,
+  address_source,
+  mail_group
+FROM ${ref("int_deduped_candidates")}
+WHERE mail_group = 'CONTROL'

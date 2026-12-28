@@ -1,0 +1,10 @@
+{
+  "name": "change",
+  "purpose": "Applies one change, asked for in plain words, to a converted Dataform project that was already tested, and fixes it from test feedback.",
+  "tools": ["read_file", "write_file", "edit_file"],
+  "outputs": ["conversion.json"],
+  "shared_skills": ["convert/dataform-definitions", "convert/alteryx-to-bigquery-sql", "convert/same-result-as-today",
+                    "convert/write-the-tests", "convert/write-conversion-json", "convert/fix-from-feedback"],
+  "budget": {"max_model_calls": 60, "max_total_tokens": 1200000},
+  "repair_turns": 2
+}

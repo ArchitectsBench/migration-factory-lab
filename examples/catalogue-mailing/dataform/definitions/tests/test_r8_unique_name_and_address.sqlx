@@ -1,0 +1,24 @@
+-- Proves R8, T6, and T9: (last_name, mail_line1, mail_postcode) is unique in int_deduped_candidates and member_id is non-null.
+config {
+  type: "assertion",
+  description: "Fail if duplicate (last_name, mail_line1, mail_postcode) keys or NULL member_id values exist."
+}
+
+SELECT
+  last_name,
+  mail_line1,
+  mail_postcode,
+  COUNT(*) AS row_count
+FROM ${ref("int_deduped_candidates")}
+GROUP BY last_name, mail_line1, mail_postcode
+HAVING COUNT(*) > 1
+
+UNION ALL
+
+SELECT
+  last_name,
+  mail_line1,
+  mail_postcode,
+  1 AS row_count
+FROM ${ref("int_deduped_candidates")}
+WHERE member_id IS NULL

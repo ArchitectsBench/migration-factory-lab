@@ -1,0 +1,40 @@
+-- Carries rules R8, R9 and traps T6, T9, T10: deduplicates by (last_name, mail_line1, mail_postcode) keeping lowest member_id, and assigns mail_group by MOD(member_id, 10).
+config {
+  type: "table",
+  description: "Deduplicated mailing candidates with 8 mailing columns plus mail_group ('CONTROL' or 'MAIL')."
+}
+
+WITH
+  deduped AS (
+    -- R8 / T6 / T9: Project 8 mailing columns and keep lowest member_id per (last_name, mail_line1, mail_postcode).
+    SELECT
+      member_id,
+      first_name,
+      last_name,
+      mail_line1,
+      mail_city,
+      mail_state,
+      mail_postcode,
+      address_source
+    FROM ${ref("int_candidates_after_exclusions")}
+    QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY last_name, mail_line1, mail_postcode
+      ORDER BY member_id ASC, address_source ASC, mail_city ASC, mail_state ASC, first_name ASC
+    ) = 1
+  )
+
+-- R9 / T10: Assign CONTROL when member_id is divisible by 10, else MAIL.
+SELECT
+  member_id,
+  first_name,
+  last_name,
+  mail_line1,
+  mail_city,
+  mail_state,
+  mail_postcode,
+  address_source,
+  CASE
+    WHEN MOD(member_id, 10) = 0 THEN 'CONTROL'
+    ELSE 'MAIL'
+  END AS mail_group
+FROM deduped

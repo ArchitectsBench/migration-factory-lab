@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+sandbox/sessions/
+sandbox/appdata/
+sandbox/tmp/
+sandbox/workspace/
+.env*
+sandbox/state/
+sandbox/runs/
+.DS_Store
+
+# The author's own working notes and local settings. They stay on the author's machine: they hold
+# account names and a day-by-day log. What they found is written up in README.md and docs/EVIDENCE.md.
+STATUS.md
+STAGE2_BRIEF.md
+CLAUDE.md
+.claude/

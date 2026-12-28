@@ -1,0 +1,15 @@
+-- Proves R2, T2, and T7: every row in stg_selected_members has a non-null join_date on or before run_date.
+config {
+  type: "assertion",
+  description: "Fail if any selected member has a NULL join_date or joined after run_date."
+}
+
+SELECT
+  s.member_id
+FROM ${ref("stg_selected_members")} AS s
+LEFT JOIN ${ref("members")} AS m
+  ON m.member_id = s.member_id
+WHERE s.join_date IS NULL
+   OR s.join_date > DATE '${dataform.projectConfig.vars.run_date}'
+   OR m.join_date IS NULL
+   OR m.join_date > DATE '${dataform.projectConfig.vars.run_date}'

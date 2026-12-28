@@ -1,0 +1,242 @@
+{
+ "process": "Catalogue mailing",
+ "conversion": "convert-02",
+ "result": "passed",
+ "started_at": "2026-12-18T17:08:55Z",
+ "ended_at": "2026-12-18T17:10:42Z",
+ "attempts_used": 1,
+ "attempts_allowed": 3,
+ "loop": "google-antigravity 0.1.24 (Alpha)",
+ "model": "gemini-4-hydrogen",
+ "tokens": {
+  "prompt": 385782,
+  "cached": 319841,
+  "output": 8854,
+  "thoughts": 4004,
+  "total": 398640
+ },
+ "runner": {
+  "runner": "Dataform in Google Cloud and BigQuery, by REST",
+  "project": "your-project-id",
+  "repository": "catalogue-mailing (us-central1)",
+  "location": "US",
+  "source_dataset": "bookclub",
+  "target_dataset": "bookclub_factory",
+  "dataform_core_version": "3.2.1",
+  "sql_runs_as": "the service account set on the Dataform repository",
+  "results_read_as": "the Google Cloud sign-in on this machine"
+ },
+ "agent_files_fingerprint": "d9c33494499cef7c",
+ "plan_approved_by": "Nara",
+ "plan_approved_at": "2026-12-18T14:10:15Z",
+ "attempts": [
+  {
+   "number": 1,
+   "result": "passed",
+   "shape_check": {
+    "ok": true,
+    "problems": [],
+    "counts": {
+     "files": 24,
+     "models": 5,
+     "tests": 15,
+     "declarations": 4,
+     "outputs": 4,
+     "run_parameters": 1,
+     "built": 19,
+     "left_out": 1
+    }
+   },
+   "compiled": true,
+   "compile_errors": [],
+   "ran": [
+    {
+     "name": "control_group",
+     "kind": "table",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "final_mailing_list",
+     "kind": "table",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "int_candidates_after_exclusions",
+     "kind": "table",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "int_deduped_candidates",
+     "kind": "table",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "stg_selected_members",
+     "kind": "table",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r10_disjoint_and_complete_split",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r10_output_group_labels",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r1_active_status_only",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r2_join_date_cutoff",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r3_mail_opt_outs_excluded",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r4_age_18_cutoff",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r5_manual_exclusion_1047",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r6_valid_address_and_home_preference",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r7_do_not_contact_excluded",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r8_lowest_member_id_kept",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r8_unique_name_and_address",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_r9_mail_group_modulo_20",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_step1_completeness",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_step2_completeness",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    },
+    {
+     "name": "test_t1_staff_not_excluded",
+     "kind": "test",
+     "ended_as": "SUCCEEDED",
+     "why_it_failed": ""
+    }
+   ],
+   "compared": [
+    {
+     "todays_output": "stg_candidates",
+     "model": "stg_selected_members",
+     "ok": true,
+     "expected_rows": 189,
+     "actual_rows": 189,
+     "columns_missing": [],
+     "columns_extra": [],
+     "column_order_differs": false,
+     "matched_by": "the key member_id",
+     "rows_missing": 0,
+     "rows_extra": 0,
+     "rows_differing": 0,
+     "differing_columns": {},
+     "notes": []
+    },
+    {
+     "todays_output": "2 - Candidates After Exclusions.csv",
+     "model": "int_candidates_after_exclusions",
+     "ok": true,
+     "expected_rows": 170,
+     "actual_rows": 170,
+     "columns_missing": [],
+     "columns_extra": [],
+     "column_order_differs": false,
+     "matched_by": "the key member_id",
+     "rows_missing": 0,
+     "rows_extra": 0,
+     "rows_differing": 0,
+     "differing_columns": {},
+     "notes": []
+    },
+    {
+     "todays_output": "3 - Control Group.csv",
+     "model": "control_group",
+     "ok": true,
+     "expected_rows": 19,
+     "actual_rows": 19,
+     "columns_missing": [],
+     "columns_extra": [],
+     "column_order_differs": false,
+     "matched_by": "the key member_id",
+     "rows_missing": 0,
+     "rows_extra": 0,
+     "rows_differing": 0,
+     "differing_columns": {},
+     "notes": []
+    },
+    {
+     "todays_output": "3 - Final Mailing List.csv",
+     "model": "final_mailing_list",
+     "ok": true,
+     "expected_rows": 145,
+     "actual_rows": 145,
+     "columns_missing": [],
+     "columns_extra": [],
+     "column_order_differs": false,
+     "matched_by": "the key member_id",
+     "rows_missing": 0,
+     "rows_extra": 0,
+     "rows_differing": 0,
+     "differing_columns": {},
+     "notes": []
+    }
+   ]
+  }
+ ]
+}

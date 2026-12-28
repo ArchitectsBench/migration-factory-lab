@@ -1,0 +1,919 @@
+{
+  "process": "Catalogue mailing",
+  "summary": "Monthly three-step Alteryx process that picks eligible active members, applies opt-out, age, manual, address, and do-not-contact exclusions, deduplicates to one catalogue per last name and mailing address, and splits off a modulo-20 control group. The plan replaces all three workflows with one five-model Dataform SQL pipeline on BigQuery driven by a single run_date variable, with do_not_contact.csv and the manual exclusion stored as BigQuery tables and verified by assertions and row-by-row comparisons at every hand-over and output.",
+  "chain": [
+    {
+      "order": 1,
+      "workflow": "1 - Select Members",
+      "reads": [
+        "members"
+      ],
+      "writes": [
+        "stg_candidates"
+      ],
+      "hands_over_to": "2 - Apply Exclusions",
+      "through": "table",
+      "name": "stg_candidates"
+    },
+    {
+      "order": 2,
+      "workflow": "2 - Apply Exclusions",
+      "reads": [
+        "stg_candidates",
+        "mail_opt_outs",
+        "addresses",
+        "\\\\bookclub-fs\\marketing\\membership-desk\\do_not_contact.csv"
+      ],
+      "writes": [
+        "\\\\bookclub-fs\\marketing\\catalogue\\2027-01\\2 - Candidates After Exclusions.csv"
+      ],
+      "hands_over_to": "3 - Dedupe and Control",
+      "through": "file",
+      "name": "\\\\bookclub-fs\\marketing\\catalogue\\2027-01\\2 - Candidates After Exclusions.csv"
+    },
+    {
+      "order": 3,
+      "workflow": "3 - Dedupe and Control",
+      "reads": [
+        "\\\\bookclub-fs\\marketing\\catalogue\\2027-01\\2 - Candidates After Exclusions.csv"
+      ],
+      "writes": [
+        "\\\\bookclub-fs\\marketing\\catalogue\\2027-01\\3 - Final Mailing List.csv",
+        "\\\\bookclub-fs\\marketing\\catalogue\\2027-01\\3 - Control Group.csv"
+      ],
+      "hands_over_to": "",
+      "through": "none",
+      "name": ""
+    }
+  ],
+  "done_by_hand": [
+    "Run the three Alteryx workflows in order (1, then 2, then 3) on the first working day of the month before the issue.",
+    "Edit the hardcoded run date (2026-12-01) inside workflow 1 tool 4 and workflow 2 tool 6 before each run.",
+    "Edit the hardcoded issue-month folder (2027-01) in the CSV paths of workflows 2 and 3 before each run.",
+    "Maintain do_not_contact.csv by hand on the marketing network share."
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Keep only active members whose status equals 'ACTIVE' (rows with missing status are dropped).",
+      "values": [
+        "ACTIVE"
+      ],
+      "workflow": "1 - Select Members",
+      "tool_ids": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "R2",
+      "rule": "Keep only members whose join_date is on or before the run date (2026-12-01 in the saved workflow; rows with missing join_date are dropped).",
+      "values": [
+        "2026-12-01"
+      ],
+      "workflow": "1 - Select Members",
+      "tool_ids": [
+        4
+      ]
+    },
+    {
+      "id": "R3",
+      "rule": "Remove any member who has at least one opt-out record in mail_opt_outs with channel equal to 'MAIL'.",
+      "values": [
+        "MAIL"
+      ],
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "R4",
+      "rule": "Keep only members aged 18 or over on the run date (birth_date on or before 216 months prior to 2026-12-01, i.e. 2008-12-01; rows with missing birth_date are dropped).",
+      "values": [
+        "2026-12-01",
+        "-216"
+      ],
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        6
+      ]
+    },
+    {
+      "id": "R5",
+      "rule": "Remove member_id 1047 (excluded at the request of the membership desk).",
+      "values": [
+        "1047"
+      ],
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        7
+      ]
+    },
+    {
+      "id": "R6",
+      "rule": "Keep only members with at least one valid address (is_valid = 'Y'), choosing their valid 'HOME' address first or falling back to their valid 'WORK' address, and set address_source to 'HOME' or 'WORK'.",
+      "values": [
+        "Y",
+        "HOME",
+        "WORK"
+      ],
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": "R7",
+      "rule": "Remove candidates who match a row in do_not_contact.csv on last_name, mail_line1 = line1, and mail_postcode = postcode using exact case and spacing.",
+      "values": [
+        "do_not_contact.csv"
+      ],
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        15,
+        16
+      ]
+    },
+    {
+      "id": "R8",
+      "rule": "Keep only the 8 mailing columns (member_id, first_name, last_name, mail_line1, mail_city, mail_state, mail_postcode, address_source) and deduplicate to one row per (last_name, mail_line1, mail_postcode), keeping the lowest member_id.",
+      "values": [
+        "member_id Ascending",
+        "last_name",
+        "mail_line1",
+        "mail_postcode"
+      ],
+      "workflow": "3 - Dedupe and Control",
+      "tool_ids": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "R9",
+      "rule": "Assign mail_group = 'CONTROL' when member_id is divisible by 20, and 'MAIL' otherwise.",
+      "values": [
+        "20",
+        "CONTROL",
+        "MAIL"
+      ],
+      "workflow": "3 - Dedupe and Control",
+      "tool_ids": [
+        6
+      ]
+    },
+    {
+      "id": "R10",
+      "rule": "Split the deduplicated list into the Final Mailing List (mail_group = 'MAIL') and the Control Group (mail_group = 'CONTROL'), keeping all 9 columns including mail_group.",
+      "values": [
+        "MAIL"
+      ],
+      "workflow": "3 - Dedupe and Control",
+      "tool_ids": [
+        7,
+        8,
+        9
+      ]
+    }
+  ],
+  "traps": [
+    {
+      "id": "T1",
+      "what": "Disabled container 12 holds an old staff-exclusion branch (member_type != 'STAFF') that does not run today.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        12,
+        13,
+        14,
+        19
+      ],
+      "risk": "Converting the disabled filter as live would exclude STAFF members who are mailed in today's output.",
+      "proposal": "Do not carry over the STAFF filter so the pipeline matches what runs today, and ask the owner to confirm.",
+      "test": "Include active eligible STAFF members in test data and verify they remain in int_candidates_after_exclusions and final outputs."
+    },
+    {
+      "id": "T2",
+      "what": "Run date 2026-12-01 is hardcoded in both 1 - Select Members tool 4 and 2 - Apply Exclusions tool 6 (while notes only mention tool 4), and issue folder 2027-01 is hardcoded in five file paths across workflows 2 and 3.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        6,
+        18,
+        19
+      ],
+      "risk": "Updating only one date leaves the join-date cutoff and 18th-birthday cutoff out of sync across runs.",
+      "proposal": "Drive both R2 and R4 from a single Dataform project variable run_date, and parameterize issue_month for any CSV export.",
+      "test": "Run with a different run_date and verify both the join_date cutoff (R2) and birth_date cutoff (R4) shift together."
+    },
+    {
+      "id": "T3",
+      "what": "Undocumented one-off patch excludes member_id = 1047 in SQL without reason, expiry, or entry in do_not_contact.csv.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        7
+      ],
+      "risk": "Dropping it silently mails member 1047; burying it in SQL hides an unexplained business patch.",
+      "proposal": "Store 1047 in a visible reference table (manual_member_exclusions) joined out in int_candidates_after_exclusions, and ask the owner why it exists and whether to keep it.",
+      "test": "Include an otherwise eligible active member_id = 1047 row and assert it is absent from int_candidates_after_exclusions and final outputs."
+    },
+    {
+      "id": "T4",
+      "what": "The addresses query in tool 8 does not deduplicate HOME or WORK rows, merges columns field-by-field with NVL, and selects m from all is_valid = 'Y' rows regardless of address_type.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        8,
+        9
+      ],
+      "risk": "Multiple valid HOME or WORK rows multiply candidate rows; valid rows with other address_type values produce all-NULL mail fields falsely labelled 'WORK'; partial NULLs in HOME can mix HOME and WORK columns.",
+      "proposal": "Confirm address data uniqueness with the owner and select one valid address per member (HOME before WORK) with a deterministic tie-breaker.",
+      "test": "Test members with 2 valid HOME rows, 1 valid HOME + 2 valid WORK rows, and a valid non-HOME/non-WORK row against expected output."
+    },
+    {
+      "id": "T5",
+      "what": "Source DB ADD_MONTHS(..., -216) handles Feb 28 of non-leap years differently from BigQuery DATE_ADD(..., INTERVAL -216 MONTH), and DATE_DIFF(..., YEAR) does not count full years lived.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        6
+      ],
+      "risk": "On run_date 2026-02-28, Oracle ADD_MONTHS includes birth_date 2008-02-29 while BigQuery DATE_ADD stops at 2008-02-28; DATE_DIFF(..., YEAR) would misclassify anyone born later in the year.",
+      "proposal": "Use DATE_ADD(run_date, INTERVAL -216 MONTH), never DATE_DIFF(..., YEAR), and confirm Feb 28/29 leap-day preference with the owner.",
+      "test": "Test exact birthday boundaries (2008-12-01 vs 2008-12-02 for run_date 2026-12-01) and the 2026-02-28 / 2008-02-29 leap-day edge."
+    },
+    {
+      "id": "T6",
+      "what": "Alteryx Join (workflow 2 tool 16) and Unique (workflow 3 tool 5) use exact case- and space-sensitive text matching, and the CSV hand-over turns DB NULLs into empty strings.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        11,
+        15,
+        16
+      ],
+      "risk": "Changing case sensitivity, trimming, or NULL-vs-empty handling changes who matches do_not_contact.csv and who collapses in deduplication.",
+      "proposal": "Preserve exact case and whitespace matching in BigQuery, normalize blank CSV strings consistently when loading do_not_contact.csv, and confirm with the owner.",
+      "test": "Test pairs differing only in letter case, trailing spaces, and NULL vs empty string in do_not_contact and candidate keys."
+    },
+    {
+      "id": "T7",
+      "what": "NULL values are dropped by filters (= 'ACTIVE', <=, <> 1047) and SQL NOT IN would drop all rows if any key in do_not_contact is NULL.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        4,
+        5,
+        6,
+        7,
+        16
+      ],
+      "risk": "Converting the unmatched-left join to NOT IN with a NULL key in do_not_contact would empty the mailing list; careless NULL handling in filters would leak invalid rows.",
+      "proposal": "Use LEFT JOIN ... WHERE dnc.last_name IS NULL or NOT EXISTS for do_not_contact and preserve NULL-dropping filter semantics.",
+      "test": "Include NULL status, join_date, and birth_date rows plus a do_not_contact row with a NULL/blank key field."
+    },
+    {
+      "id": "T8",
+      "what": "do_not_contact.csv lives on a Windows network share with an unused added_date column, and final results are written as Latin-1 CSVs on the share.",
+      "workflow": "2 - Apply Exclusions",
+      "tool_ids": [
+        15,
+        18
+      ],
+      "risk": "BigQuery cannot read \\\\bookclub-fs\\... directly, filtering on added_date would change exclusions, and downstream print teams may still need CSV files.",
+      "proposal": "Load do_not_contact.csv into BigQuery before each run (ignoring added_date in matching) and confirm whether an automated CSV export is needed for the final outputs.",
+      "test": "Verify do_not_contact rows with any added_date are excluded and verify exported output schemas match today's CSVs."
+    },
+    {
+      "id": "T9",
+      "what": "Unique in workflow 3 tool 5 keeps the first arrival after sorting only by member_id ascending, and deduplicates on (last_name, mail_line1, mail_postcode) rather than household_id or first_name.",
+      "workflow": "3 - Dedupe and Control",
+      "tool_ids": [
+        4,
+        5
+      ],
+      "risk": "If a member_id ever appears more than once from tool 8, Sort by member_id has no tie-breaker; assuming household_id deduplication would mis-group different last names at one address.",
+      "proposal": "Use ROW_NUMBER() OVER (PARTITION BY last_name, mail_line1, mail_postcode ORDER BY member_id ASC, address_source ASC, mail_city ASC, mail_state ASC) with QUALIFY = 1 and confirm dedupe grain with the owner.",
+      "test": "Include same-last-name members at the same address (only lowest member_id survives) and different-last-name members at the same address (both survive)."
+    },
+    {
+      "id": "T10",
+      "what": "Notes and TextBoxes omit the second hardcoded run date in workflow 2, member_id 1047, the disabled STAFF branch, and missing-address drops, and describe Mod(member_id, 20) = 0 loosely as 'every 20th member number'.",
+      "workflow": "1 - Select Members",
+      "tool_ids": [
+        1
+      ],
+      "risk": "Following notes instead of workflow XML would miss rules or implement ROW_NUMBER() % 20 = 0 instead of MOD(member_id, 20) = 0.",
+      "proposal": "Treat the workflow files as authoritative, implement MOD(member_id, 20) = 0, and confirm all discrepancies with the owner.",
+      "test": "Verify control-group assignment depends strictly on MOD(member_id, 20) = 0 regardless of row sequence."
+    }
+  ],
+  "combine": {
+    "proposal": "Combine the three workflows into one five-model Dataform SQL pipeline on BigQuery: stg_selected_members, int_candidates_after_exclusions, int_deduped_candidates, final_mailing_list, and control_group. Intermediate hand-over writes/reads and DB-to-Alteryx moves disappear, while keeping clean model boundaries for testing at every historical hand-over point.",
+    "models": [
+      {
+        "name": "stg_selected_members",
+        "does": "Pick active members who joined on or before run_date.",
+        "replaces": [
+          {
+            "workflow": "1 - Select Members",
+            "tool_ids": [
+              2,
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "name": "int_candidates_after_exclusions",
+        "does": "Exclude MAIL opt-outs, under-18s, manual exclusions (1047), and do_not_contact matches, and attach each member's preferred valid mailing address (HOME then WORK).",
+        "replaces": [
+          {
+            "workflow": "2 - Apply Exclusions",
+            "tool_ids": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              15,
+              16
+            ]
+          }
+        ]
+      },
+      {
+        "name": "int_deduped_candidates",
+        "does": "Project the 8 mailing columns, keep the lowest member_id per (last_name, mail_line1, mail_postcode), and assign mail_group ('CONTROL' when MOD(member_id, 20) = 0, else 'MAIL').",
+        "replaces": [
+          {
+            "workflow": "3 - Dedupe and Control",
+            "tool_ids": [
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "name": "final_mailing_list",
+        "does": "Output the final mailing list rows where mail_group = 'MAIL' (9 columns).",
+        "replaces": [
+          {
+            "workflow": "3 - Dedupe and Control",
+            "tool_ids": [
+              7,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "name": "control_group",
+        "does": "Output the held-back control group rows where mail_group = 'CONTROL' (9 columns).",
+        "replaces": [
+          {
+            "workflow": "3 - Dedupe and Control",
+            "tool_ids": [
+              7,
+              9
+            ]
+          }
+        ]
+      }
+    ],
+    "disappears": [
+      {
+        "what": "Staging table stg_candidates reload and read (workflow 1 tool 6, workflow 2 tool 2)",
+        "why": "Replaced by Dataform ref() dependency on stg_selected_members."
+      },
+      {
+        "what": "Hand-over CSV 2 - Candidates After Exclusions.csv write, pre-write sort, and read (workflow 2 tools 17, 18; workflow 3 tool 2)",
+        "why": "Replaced by Dataform ref() dependency on int_candidates_after_exclusions."
+      },
+      {
+        "what": "LockInStreamOut transfer (workflow 2 tool 11)",
+        "why": "All logic runs inside BigQuery without pulling data into Alteryx."
+      },
+      {
+        "what": "Pass-through and join-key Select tools (workflow 1 tool 5, workflow 2 tool 10)",
+        "why": "Column selection is handled directly in SQL SELECT lists."
+      },
+      {
+        "what": "Disabled staff-exclusion branch (workflow 2 tools 12, 13, 14, 19)",
+        "why": "Switched off today and not executed; omitted pending owner confirmation."
+      }
+    ]
+  },
+  "bigquery_changes": [
+    {
+      "topic": "SQL dialect and ADD_MONTHS vs DATE_ADD",
+      "today": "BOOKCLUB_DB uses Oracle-style TO_DATE, ADD_MONTHS(..., -216), NVL, and double-quoted identifiers.",
+      "on_bigquery": "BigQuery uses DATE literals/variables, DATE_ADD(run_date, INTERVAL -216 MONTH), and COALESCE/IFNULL.",
+      "could_change_result": true
+    },
+    {
+      "topic": "DB vs Alteryx string and NULL/empty rules",
+      "today": "R1-R6 run in BOOKCLUB_DB; R7-R10 run in Alteryx after CSV/stream export, which converts DB NULLs to empty strings in step 3.",
+      "on_bigquery": "All rules R1-R10 execute in BigQuery, where NULL and empty string are distinct.",
+      "could_change_result": true
+    },
+    {
+      "topic": "CSV type coercion",
+      "today": "Step 3 reads all fields from CSV as V_String(254) and casts member_id to Int64.",
+      "on_bigquery": "member_id remains INT64 and dates remain DATE throughout without CSV string parsing.",
+      "could_change_result": false
+    },
+    {
+      "topic": "Row ordering for Unique",
+      "today": "Step 3 sorts in memory by member_id ascending and keeps first arrival.",
+      "on_bigquery": "Tables have no implicit order; ROW_NUMBER() OVER (... ORDER BY member_id ASC, ...) + QUALIFY = 1 makes survivor selection explicit.",
+      "could_change_result": true
+    },
+    {
+      "topic": "Network share CSV I/O and encoding",
+      "today": "Reads do_not_contact.csv and writes Latin-1 (CodePage 28591) CSVs with BOM on \\\\bookclub-fs\\...",
+      "on_bigquery": "Reads BigQuery tables (with do_not_contact loaded beforehand) and writes BigQuery tables (UTF-8 if exported).",
+      "could_change_result": true
+    },
+    {
+      "topic": "Table replacement mode",
+      "today": "Staging table uses Delete & reload; CSV outputs overwrite existing files.",
+      "on_bigquery": "Dataform table models replace target tables on each run.",
+      "could_change_result": false
+    }
+  ],
+  "typed_values": [
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 3,
+      "values": [
+        "ACTIVE"
+      ],
+      "meaning": "Active member status code",
+      "treatment": "constant",
+      "note": "Keep in SQL filter status = 'ACTIVE'."
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 4,
+      "values": [
+        "2026-12-01"
+      ],
+      "meaning": "Run-date cutoff for member join_date",
+      "treatment": "run_parameter",
+      "note": "Replace with Dataform project variable run_date."
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 3,
+      "values": [
+        "MAIL"
+      ],
+      "meaning": "Opt-out channel code for physical mail",
+      "treatment": "constant",
+      "note": "Keep in SQL filter channel = 'MAIL'."
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 6,
+      "values": [
+        "-216",
+        "2026-12-01"
+      ],
+      "meaning": "Minimum age 18 cutoff (-216 months relative to run date 2026-12-01)",
+      "treatment": "run_parameter",
+      "note": "2026-12-01 becomes shared Dataform variable run_date; -216 months (18 years) stays a business constant."
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 7,
+      "values": [
+        "1047"
+      ],
+      "meaning": "Single member_id excluded at membership desk request",
+      "treatment": "one_off_patch",
+      "note": "Carry over in visible reference table manual_member_exclusions; ask owner why it exists and if it is still needed."
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 8,
+      "values": [
+        "HOME",
+        "WORK",
+        "Y"
+      ],
+      "meaning": "Valid address flag ('Y') and address type preference ('HOME' before 'WORK')",
+      "treatment": "constant",
+      "note": "Keep in SQL mailing address selection."
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 13,
+      "values": [
+        "STAFF"
+      ],
+      "meaning": "Staff member_type excluded in switched-off old branch",
+      "treatment": "not_carried_over",
+      "note": "Switched off today; do not carry over unless owner confirms staff should be excluded."
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 6,
+      "values": [
+        "20",
+        "CONTROL",
+        "MAIL"
+      ],
+      "meaning": "Modulo divisor (20) and output group labels ('CONTROL', 'MAIL')",
+      "treatment": "constant",
+      "note": "Keep MOD(member_id, 20) = 0 and group labels."
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 7,
+      "values": [
+        "MAIL"
+      ],
+      "meaning": "Group label routing rows to the final mailing list",
+      "treatment": "constant",
+      "note": "Routes 'MAIL' to final_mailing_list and 'CONTROL' to control_group."
+    }
+  ],
+  "tests": [
+    {
+      "id": "Q1",
+      "checks": "Step 1 hand-over parity between stg_selected_members and stg_candidates.",
+      "how": "Compare row-by-row and column-by-column keyed on member_id, reporting missing rows, extra rows, and differing column values.",
+      "covers": [
+        "R1",
+        "R2",
+        "T2",
+        "T7"
+      ]
+    },
+    {
+      "id": "Q2",
+      "checks": "Step 2 hand-over parity between int_candidates_after_exclusions and 2 - Candidates After Exclusions.csv.",
+      "how": "Compare row-by-row and column-by-column keyed on member_id, plus funnel counts after each exclusion rule R3-R7.",
+      "covers": [
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8"
+      ]
+    },
+    {
+      "id": "Q3",
+      "checks": "Final results parity for final_mailing_list and control_group against 3 - Final Mailing List.csv and 3 - Control Group.csv.",
+      "how": "Compare row-by-row and column-by-column keyed on member_id across all 9 columns (including mail_group), plus funnel counts after R8-R10.",
+      "covers": [
+        "R8",
+        "R9",
+        "R10",
+        "T9",
+        "T10"
+      ]
+    },
+    {
+      "id": "Q4",
+      "checks": "Active status and join_date exact boundary handling.",
+      "how": "Verify status = 'ACTIVE' passes while non-active/NULL fail; join_date = 2026-12-01 stays while 2026-12-02 and NULL join_date are excluded.",
+      "covers": [
+        "R1",
+        "R2",
+        "T7"
+      ]
+    },
+    {
+      "id": "Q5",
+      "checks": "Mail opt-out channel filtering and multi-row opt-out deduplication.",
+      "how": "Verify members with channel = 'MAIL' (including multiple rows) are excluded while members with other opt-out channels stay.",
+      "covers": [
+        "R3",
+        "T7"
+      ]
+    },
+    {
+      "id": "Q6",
+      "checks": "Age-18 exact birthday boundary, leap-year edge, and single run_date synchronization.",
+      "how": "Verify birth_date = 2008-12-01 stays while 2008-12-02 and NULL fail for 2026-12-01; test run_date = 2026-02-28 with birth_date = 2008-02-29; verify changing run_date updates both R2 and R4.",
+      "covers": [
+        "R4",
+        "T2",
+        "T5",
+        "T7"
+      ]
+    },
+    {
+      "id": "Q7",
+      "checks": "Manual exclusion of member_id 1047 and continued inclusion of STAFF members.",
+      "how": "Verify an active eligible member_id = 1047 row is excluded while active eligible member_type = 'STAFF' rows remain.",
+      "covers": [
+        "R5",
+        "T1",
+        "T3",
+        "T10"
+      ]
+    },
+    {
+      "id": "Q8",
+      "checks": "Mailing address preference, invalid/missing address removal, and multi-address safety.",
+      "how": "Verify HOME beats WORK, WORK is used when no valid HOME exists, invalid/missing addresses drop the member, and test >1 valid HOME/WORK or non-HOME/WORK valid rows.",
+      "covers": [
+        "R6",
+        "T4"
+      ]
+    },
+    {
+      "id": "Q9",
+      "checks": "Do-not-contact exact matching, case/space sensitivity, NULL safety, and ignored added_date.",
+      "how": "Verify exact (last_name, line1, postcode) matches are excluded regardless of added_date, and test case differences, trailing spaces, and NULL/blank keys in do_not_contact.",
+      "covers": [
+        "R7",
+        "T6",
+        "T7",
+        "T8"
+      ]
+    },
+    {
+      "id": "Q10",
+      "checks": "Deduplication grain, lowest member_id survivor, and modulo-20 control split.",
+      "how": "Verify duplicate (last_name, mail_line1, mail_postcode) keeps lowest member_id, different last_name at same address both stay, and MOD(member_id, 20) = 0 routes strictly to control_group.",
+      "covers": [
+        "R8",
+        "R9",
+        "R10",
+        "T9",
+        "T10"
+      ]
+    },
+    {
+      "id": "Q11",
+      "checks": "Structural invariants and idempotency without expected output.",
+      "how": "Run Dataform assertions for unique non-null member_id, unique (last_name, mail_line1, mail_postcode) in int_deduped_candidates, non-null required columns, disjoint split summing to int_deduped_candidates, lineage to members, and identical results on re-run.",
+      "covers": [
+        "R1",
+        "R6",
+        "R8",
+        "R9",
+        "R10",
+        "T4",
+        "T9"
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Should staff members (member_type = 'STAFF') continue to be mailed?",
+      "why_it_matters": "The staff filter in workflow 2 container 12 is switched off today; converting as-is mails staff, whereas re-enabling it removes them."
+    },
+    {
+      "question": "Why is member_id = 1047 excluded in workflow 2 tool 7, and is that exclusion permanent or temporary?",
+      "why_it_matters": "Determines whether 1047 should stay in a visible reference table, move into do_not_contact.csv or mail_opt_outs, or be retired."
+    },
+    {
+      "question": "Can the addresses table contain multiple valid HOME or WORK rows per member_id, or valid rows with another address_type?",
+      "why_it_matters": "Tool 8 does not deduplicate HOME/WORK rows and turns non-HOME/WORK valid rows into NULL address fields labelled 'WORK', so intended tie-breaking and filtering must be confirmed."
+    },
+    {
+      "question": "How will do_not_contact.csv be loaded into BigQuery, and should matching remain case- and trailing-space-sensitive?",
+      "why_it_matters": "BigQuery cannot read \\\\bookclub-fs\\... directly, and exact vs normalized text matching affects who is excluded."
+    },
+    {
+      "question": "Do downstream teams still require monthly CSV files (3 - Final Mailing List.csv and 3 - Control Group.csv) or will they consume BigQuery tables?",
+      "why_it_matters": "Determines whether an automated export job to monthly folders is needed alongside Dataform."
+    },
+    {
+      "question": "On a non-leap-year Feb 28 run date (such as 2026-02-28), should someone born on Feb 29 18 years prior (2008-02-29) qualify?",
+      "why_it_matters": "Oracle ADD_MONTHS includes 2008-02-29 whereas BigQuery DATE_ADD stops at 2008-02-28."
+    },
+    {
+      "question": "Is deduplication intentionally keyed on (last_name, mail_line1, mail_postcode) rather than household_id?",
+      "why_it_matters": "household_id is carried from step 1 until step 3 tool 3 drops it; confirms whether different-last-name members at one address should still get separate catalogues."
+    },
+    {
+      "question": "Does the 2026-12-01 extract contain rows covering every edge case and trap (1047, STAFF, duplicate valid addresses, case mismatches, exact 18th birthdays)?",
+      "why_it_matters": "Workflow files do not show data contents, so synthetic test rows may be needed to make tests Q4-Q10 meaningful."
+    }
+  ],
+  "tool_coverage": [
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 1,
+      "decision": "not_logic",
+      "goes_to": "Workflow description note; no data logic"
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 2,
+      "decision": "convert",
+      "goes_to": "stg_selected_members"
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 3,
+      "decision": "convert",
+      "goes_to": "stg_selected_members"
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 4,
+      "decision": "convert",
+      "goes_to": "stg_selected_members"
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 5,
+      "decision": "drop",
+      "goes_to": "No-op select; no columns dropped, renamed, or retyped"
+    },
+    {
+      "workflow": "1 - Select Members",
+      "tool_id": 6,
+      "decision": "drop",
+      "goes_to": "Staging table write replaced by Dataform model stg_selected_members"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 1,
+      "decision": "not_logic",
+      "goes_to": "Workflow description note; no data logic"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 2,
+      "decision": "drop",
+      "goes_to": "Staging table read replaced by Dataform ref to stg_selected_members"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 3,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 4,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 5,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 6,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 7,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 8,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 9,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 10,
+      "decision": "drop",
+      "goes_to": "Join key cleanup unnecessary in SQL SELECT"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 11,
+      "decision": "drop",
+      "goes_to": "DB-to-Alteryx move unnecessary when all logic runs in BigQuery"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 12,
+      "decision": "switched_off",
+      "goes_to": "Disabled container for old staff-exclusion branch"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 13,
+      "decision": "switched_off",
+      "goes_to": "Inside disabled container 12; staff filter does not run today"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 14,
+      "decision": "switched_off",
+      "goes_to": "Inside disabled container 12; does not run today"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 15,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 16,
+      "decision": "convert",
+      "goes_to": "int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 17,
+      "decision": "drop",
+      "goes_to": "Sort before CSV hand-over; SQL tables have no order and step 3 re-sorts"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 18,
+      "decision": "drop",
+      "goes_to": "Hand-over CSV write replaced by Dataform model int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "2 - Apply Exclusions",
+      "tool_id": 19,
+      "decision": "switched_off",
+      "goes_to": "Inside disabled container 12; old hand-over CSV write does not run"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 1,
+      "decision": "not_logic",
+      "goes_to": "Workflow description note; no data logic"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 2,
+      "decision": "drop",
+      "goes_to": "Hand-over CSV read replaced by Dataform ref to int_candidates_after_exclusions"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 3,
+      "decision": "convert",
+      "goes_to": "int_deduped_candidates"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 4,
+      "decision": "convert",
+      "goes_to": "int_deduped_candidates"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 5,
+      "decision": "convert",
+      "goes_to": "int_deduped_candidates"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 6,
+      "decision": "convert",
+      "goes_to": "int_deduped_candidates"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 7,
+      "decision": "convert",
+      "goes_to": "final_mailing_list and control_group"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 8,
+      "decision": "convert",
+      "goes_to": "final_mailing_list"
+    },
+    {
+      "workflow": "3 - Dedupe and Control",
+      "tool_id": 9,
+      "decision": "convert",
+      "goes_to": "control_group"
+    }
+  ]
+}

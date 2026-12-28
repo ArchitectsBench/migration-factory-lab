@@ -1,0 +1,37 @@
+-- Proves R6 and T4: every candidate after exclusions has a valid address and prefers HOME over WORK.
+config {
+  type: "assertion",
+  description: "Fail if a candidate lacks a valid address or has an address_source inconsistent with HOME-then-WORK preference."
+}
+
+SELECT
+  c.member_id
+FROM ${ref("int_candidates_after_exclusions")} AS c
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ${ref("addresses")} AS a
+  WHERE a.member_id = c.member_id
+    AND a.is_valid = 'Y'
+)
+OR c.address_source IS NULL
+OR c.address_source NOT IN ('HOME', 'WORK')
+OR (
+  c.address_source = 'HOME'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM ${ref("addresses")} AS h
+    WHERE h.member_id = c.member_id
+      AND h.address_type = 'HOME'
+      AND h.is_valid = 'Y'
+  )
+)
+OR (
+  c.address_source = 'WORK'
+  AND EXISTS (
+    SELECT 1
+    FROM ${ref("addresses")} AS h
+    WHERE h.member_id = c.member_id
+      AND h.address_type = 'HOME'
+      AND h.is_valid = 'Y'
+  )
+)

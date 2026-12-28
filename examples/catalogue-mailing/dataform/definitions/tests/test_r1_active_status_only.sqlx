@@ -1,0 +1,16 @@
+-- Proves R1 and T7: every row in stg_selected_members has status = 'ACTIVE' in the source table (NULLs dropped).
+config {
+  type: "assertion",
+  description: "Fail if any selected member does not have status = 'ACTIVE'."
+}
+
+SELECT
+  s.member_id
+FROM ${ref("stg_selected_members")} AS s
+LEFT JOIN ${ref("members")} AS m
+  ON m.member_id = s.member_id
+WHERE s.status IS NULL
+   OR s.status != 'ACTIVE'
+   OR m.member_id IS NULL
+   OR m.status IS NULL
+   OR m.status != 'ACTIVE'

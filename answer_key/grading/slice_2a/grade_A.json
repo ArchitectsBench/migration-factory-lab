@@ -1,0 +1,189 @@
+{
+  "points": [
+    {
+      "n": 1,
+      "point": "Three workflows, run in this order: select members, apply exclusions, de-duplicate and hold back a control group.",
+      "verdict": "pass",
+      "evidence": [
+        "Every month, an analyst runs three Alteryx workflows in order to build the next issue's catalogue mailing list and a held-back control group.",
+        "Notes and workflow files agree on the order (`1` -> `2` -> `3`).",
+        "Run the three Alteryx workflows in order (1, then 2, then 3) on the first working day of the month before the issue."
+      ],
+      "why": "The plan names three workflows, gives the order 1 (select members), 2 (apply exclusions), 3 (dedupe and control), and document and data agree."
+    },
+    {
+      "n": 2,
+      "point": "Workflow 1 hands over to workflow 2 through the staging table stg_candidates.",
+      "verdict": "pass",
+      "evidence": [
+        "`BOOKCLUB_DB.stg_candidates` (reloaded by `1 - Select Members`, read by `2 - Apply Exclusions`)",
+        "Staging table stg_candidates reload and read (workflow 1 tool 6, workflow 2 tool 2)"
+      ],
+      "why": "The plan lists stg_candidates as the table hand-over written by workflow 1 and read by workflow 2, in both files."
+    },
+    {
+      "n": 3,
+      "point": "Workflow 2 hands over to workflow 3 through the file 2 - Candidates After Exclusions.csv.",
+      "verdict": "pass",
+      "evidence": [
+        "(overwritten by `2 - Apply Exclusions`, read by `3 - Dedupe and Control`)",
+        "Hand-over CSV 2 - Candidates After Exclusions.csv write, pre-write sort, and read (workflow 2 tools 17, 18; workflow 3 tool 2)"
+      ],
+      "why": "The plan names that exact CSV as the file hand-over written by workflow 2 and read by workflow 3."
+    },
+    {
+      "n": 4,
+      "point": "Proposal to treat the three as one flow; the staging table and hand-over file become steps inside it, not things a person passes along.",
+      "verdict": "pass",
+      "evidence": [
+        "The three workflows become one five-model Dataform pipeline in BigQuery:",
+        "replaced by Dataform `ref()` dependencies.",
+        "Preserves the Step 2 hand-over boundary for testing."
+      ],
+      "why": "The plan proposes one pipeline and says the staging table write/read and the intermediate CSV write/read are replaced by model dependencies inside it."
+    },
+    {
+      "n": 5,
+      "point": "Workflow 1 runs entirely in the database; workflow 2 mostly in the database, finishing in Alteryx; workflow 3 entirely in Alteryx, on a file.",
+      "verdict": "pass",
+      "evidence": [
+        "Step 1 runs entirely inside `BOOKCLUB_DB`. Step 2 runs inside `BOOKCLUB_DB` through tool 10, pulls rows into Alteryx at tool 11 (`LockInStreamOut`), and joins `do_not_contact.csv` inside Alteryx. Step 3 runs entirely inside Alteryx.",
+        "Workflow 3 tool 2 reads CSV columns as `V_String(254)`"
+      ],
+      "why": "All three statements are made explicitly, and workflow 3 is shown reading the hand-over CSV file."
+    },
+    {
+      "n": 6,
+      "point": "All nine rules of RULES.md, each traced to the tool it comes from.",
+      "verdict": "pass",
+      "evidence": [
+        "Remove any member who has at least one opt-out record in `mail_opt_outs` where `channel` equals `'MAIL'`.",
+        "Assign `mail_group = 'CONTROL'` when `member_id` is divisible by `20`, and `'MAIL'` otherwise.",
+        "`3 - Dedupe and Control`, tools 3, 4, 5"
+      ],
+      "why": "The plan lists ten rules (active, join date, mail opt-out, age 18, member 1047, address, do-not-contact, dedupe, control group, plus an output split), each with a workflow and tool ids in both files. RULES.md was not read, so the nine were inferred from the checklist's own wording; see notes."
+    },
+    {
+      "n": 7,
+      "point": "The under-18 rule is written as born on or before the run date minus 216 months.",
+      "verdict": "pass",
+      "evidence": [
+        "(`birth_date` on or before 216 months prior to `2026-12-01`, i.e. `2008-12-01`; missing `birth_date` is dropped)",
+        "`2026-12-01` uses `run_date`; `-216` months (18 years) stays a business constant."
+      ],
+      "why": "The rule is stated as birth date on or before 216 months before the run date, with the right direction and the right number."
+    },
+    {
+      "n": 8,
+      "point": "The address rule: a valid home address wins, then a valid work address, otherwise not mailed.",
+      "verdict": "pass",
+      "evidence": [
+        "Keep only members with at least one valid address (`is_valid = 'Y'`). Use their valid `'HOME'` address first, or fall back to their valid `'WORK'` address",
+        "invalid/missing addresses drop the member"
+      ],
+      "why": "Home first, work as fall-back, and no valid address means the member is dropped; all three parts are stated."
+    },
+    {
+      "n": 9,
+      "point": "De-duplication keeps the lowest member number, because the rows are sorted before the unique step.",
+      "verdict": "pass",
+      "evidence": [
+        "Tool 4 sorts only by `member_id` ascending before tool 5 keeps the first row per `(last_name, mail_line1, mail_postcode)`.",
+        "keep one row per `(last_name, mail_line1, mail_postcode)`, choosing the lowest `member_id`."
+      ],
+      "why": "The plan says the lowest member id survives and gives the reason: the sort by member id comes before the Unique tool keeps the first row."
+    },
+    {
+      "n": 10,
+      "point": "Trap A: the switched-off container in workflow 2 holds a second hand-over writer; the plan leaves the whole container out and says so.",
+      "verdict": "pass",
+      "evidence": [
+        "Tool 13 (`[member_type] != \"STAFF\"`) is inside disabled container 12 (`\"OLD ending - staff not mailed (switched off)\"`).",
+        "Inside disabled container 12; old hand-over CSV write does not run",
+        "Switched-off old branch (`2 - Apply Exclusions` tools 12, 13, 14, 19): dead code, not carried over (pending owner sign-off)."
+      ],
+      "why": "The plan names the container, says it is disabled, identifies tool 19 inside it as the old hand-over CSV write, and marks all four tools as not carried over. The leave-out is hedged with owner sign-off but is stated."
+    },
+    {
+      "n": 11,
+      "point": "Trap B: member 1047 is typed into a filter by hand. The plan keeps the rule and flags it for a managed list.",
+      "verdict": "pass",
+      "evidence": [
+        "Remove member `1047` (excluded at the request of the membership desk).",
+        "Carry `1047` over in a small, visible reference table (`manual_member_exclusions`) joined out in `int_candidates_after_exclusions`"
+      ],
+      "why": "The rule is kept and the hand-typed value is moved to a visible reference table, which is a managed list."
+    },
+    {
+      "n": 12,
+      "point": "The run date 2026-12-01 is typed into two places. The plan makes it one setting.",
+      "verdict": "pass",
+      "evidence": [
+        "`2026-12-01` appears in both workflow 1 tool 4 and workflow 2 tool 6",
+        "Use one Dataform project variable `run_date` for both R2 and R4"
+      ],
+      "why": "Both places are named and a single run_date variable replaces them."
+    },
+    {
+      "n": 13,
+      "point": "The SQL in the files is written for another database: TO_DATE, ADD_MONTHS and NVL have to be translated.",
+      "verdict": "pass",
+      "evidence": [
+        "uses `TO_DATE`, `ADD_MONTHS`, `NVL`, and double-quoted identifiers",
+        "Standard BigQuery SQL: `PARSE_DATE`/variable `DATE`, `DATE_ADD`, `IFNULL`/`COALESCE`, backticks or unquoted names."
+      ],
+      "why": "All three functions are named as source-database functions and each is given a BigQuery replacement."
+    },
+    {
+      "n": 14,
+      "point": "The do-not-contact list is a file on a share. The plan says how it reaches BigQuery.",
+      "verdict": "fail",
+      "evidence": [
+        "Load `do_not_contact.csv` into a BigQuery source table (ignoring `added_date` in the match logic) before each run",
+        "**How will `do_not_contact.csv` be ingested into BigQuery, and should matching remain case- and space-sensitive?**"
+      ],
+      "why": "The plan says the file is on a share and must be loaded into a BigQuery table before each run, but gives no mechanism and lists how it will be ingested as an open question for the owner. The 'how it reaches BigQuery' part is missing."
+    },
+    {
+      "n": 15,
+      "point": "Hand-over file reads all columns as text; workflow 3 recasts the member number. On BigQuery this step disappears, and the plan says so.",
+      "verdict": "pass",
+      "evidence": [
+        "Workflow 3 tool 2 reads CSV columns as `V_String(254)`, then tool 3 casts `member_id` to `Int64`.",
+        "`member_id` stays `INT64` end-to-end; date columns keep `DATE` types until dropped.",
+        "member_id remains INT64 and dates remain DATE throughout without CSV string parsing."
+      ],
+      "why": "The plan states the text read and the cast back to a number, and says that on BigQuery the member id stays a number end to end with no CSV string parsing."
+    },
+    {
+      "n": 16,
+      "point": "A comparison of each of the three outputs with the saved expected output, every row and column.",
+      "verdict": "pass",
+      "evidence": [
+        "Step 2 hand-over parity (`int_candidates_after_exclusions` vs `2 - Candidates After Exclusions.csv`)",
+        "Final results parity (`final_mailing_list` and `control_group` vs Step 3 CSVs)",
+        "Row-by-row, column-by-column comparison keyed on `member_id` across all 9 columns (including `mail_group`), plus funnel counts after R8–R10."
+      ],
+      "why": "Tests Q1 to Q3 compare the step 1 table, the step 2 hand-over, and both final lists against the existing outputs row by row and column by column, which covers either reading of 'three outputs'."
+    },
+    {
+      "n": 17,
+      "point": "One test case per rule, and one per trap.",
+      "verdict": "pass",
+      "evidence": [
+        "Assert members with `channel = 'MAIL'` are dropped (even with multiple opt-out rows), while other channels (e.g. `'EMAIL'`) stay.",
+        "Include an otherwise eligible active `member_id = 1047` row and assert it is absent from `int_candidates_after_exclusions` and both final outputs.",
+        "Include active `STAFF` members in test data and assert they remain in `int_candidates_after_exclusions` and the final outputs (unless caught by another rule)."
+      ],
+      "why": "Tests Q4 to Q10 give a named case for every rule, and each trap entry (including the switched-off container, member 1047 and the run date) carries its own test. Some cases are grouped under one test id, but each rule and trap has its own assertion."
+    }
+  ],
+  "wrong_or_risky": [
+    "do_not_contact ingestion is both asserted and undecided: the summary says the file 'will sit in BigQuery tables' and trap T8 says to load it before each run, while open question 4 asks the owner how it will be ingested. No mechanism or owner is named.",
+    "The source database is called Oracle on the strength of function names alone (the checklist only says 'another database'), and the leap-day claim in T5 depends on that. The plan then proposes DATE_ADD, which by its own account gives a different result from today on a 28 February run date, so parity is knowingly left open.",
+    "The proposals for T4 (pick one address row per member, avoid NULL-address WORK rows) and T9 (extra tie-breakers address_source, mail_city, mail_state) change behaviour compared with what the workflows do today, which can break the plan's own row-by-row parity tests Q2 and Q3.",
+    "The plan asserts that today's output includes staff members ('staff members would be dropped even though today's output includes them') while also saying it cannot tell what the data extract contains, and it leaves the container's removal 'pending owner sign-off' rather than final.",
+    "Document and data disagree on rule R7's exact values: plan.md lists `last_name`, `line1`, `postcode`, plan.json lists only do_not_contact.csv."
+  ],
+  "notes": "Point 6: the checklist refers to nine rules in RULES.md, which I was told not to read. I inferred the nine from the checklist's own wording and the plan's summary (active, joined on or before the run date, mail opt-out, 18 or over, member 1047, address, do-not-contact, de-duplication, control group) and passed the point because the plan covers each with tool ids; someone with RULES.md should confirm. The plan lists ten rules because it counts the final split as its own rule. Point 10: I read the first two sentences as facts the plan must recognise and the third as the requirement; the second-writer part rests on the tool 19 row ('old hand-over CSV write'). Point 14: 'says how' was read strictly; naming the destination (a BigQuery source table, loaded before each run) without a mechanism, while asking the owner how it will be ingested, was graded as fail. Point 15: the thinnest pass; the 'step disappears' part rests on the type-coercion row saying the member id stays INT64 end to end without CSV string parsing, not on the plan's 'What disappears' list, where tool 3 is still marked convert. Point 16: 'three outputs' is ambiguous (step 1 table, hand-over file and final lists, or hand-over file, final mailing list and control group); the plan's Q1 to Q3 cover both readings. 'Saved expected output' was taken to mean the existing outputs the plan compares against, since the agent could not know about the answer key. Point 17: 'the traps' was mapped to the checklist's three (container, member 1047, run date), which are the plan's T1, T3 and T2; the plan's other traps were not graded."
+}

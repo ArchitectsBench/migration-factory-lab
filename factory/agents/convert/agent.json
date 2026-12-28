@@ -1,0 +1,8 @@
+{
+  "name": "convert",
+  "purpose": "Builds an approved migration plan as the definitions of a Dataform project for BigQuery, with tests, and fixes them from test feedback.",
+  "tools": ["read_file", "write_file", "edit_file"],
+  "outputs": ["conversion.json"],
+  "budget": {"max_model_calls": 60, "max_total_tokens": 1200000},
+  "repair_turns": 2
+}

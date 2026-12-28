@@ -1,0 +1,16 @@
+-- Proves R1, R2, and T2: no active member who joined on or before run_date is missing from stg_selected_members.
+config {
+  type: "assertion",
+  description: "Fail if any eligible active member in members is missing from stg_selected_members."
+}
+
+SELECT
+  m.member_id
+FROM ${ref("members")} AS m
+WHERE m.status = 'ACTIVE'
+  AND m.join_date <= DATE '${dataform.projectConfig.vars.run_date}'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM ${ref("stg_selected_members")} AS s
+    WHERE s.member_id = m.member_id
+  )

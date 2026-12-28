@@ -1,0 +1,204 @@
+member_id,address_type,line1,city,state,postcode,is_valid
+1001,HOME,10 Maple Lane,Alderbrook,NR,20114,Y
+1002,HOME,17 Heron Close,Fenwick Hollow,NR,20388,Y
+1003,HOME,24 Foundry Row,Greyharbour,EA,21507,Y
+1004,HOME,31 Orchard Way,Larchmere,EA,21942,Y
+1005,HOME,38 Lantern Street,Pinecastle,SO,23061,Y
+1006,HOME,45 Mill Race,Saltmeadow,WE,24875,Y
+1007,HOME,52 Saffron Court,Alderbrook,NR,20114,Y
+1008,HOME,59 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1009,HOME,66 Willow Bank,Greyharbour,EA,21507,N
+1009,WORK,27 Heron Close,Fenwick Hollow,NR,20388,Y
+1010,HOME,73 Quarry Road,Larchmere,EA,21942,Y
+1011,HOME,80 Maple Lane,Pinecastle,SO,23061,Y
+1012,HOME,87 Heron Close,Saltmeadow,WE,24875,Y
+1013,HOME,94 Foundry Row,Alderbrook,NR,20114,Y
+1014,HOME,101 Orchard Way,Fenwick Hollow,NR,20388,Y
+1015,HOME,108 Lantern Street,Greyharbour,EA,21507,Y
+1016,HOME,115 Mill Race,Larchmere,EA,21942,Y
+1017,HOME,122 Saffron Court,Pinecastle,SO,23061,N
+1017,WORK,34 Foundry Row,Greyharbour,EA,21507,Y
+1018,HOME,129 Tanner Walk,Saltmeadow,WE,24875,Y
+1019,HOME,136 Willow Bank,Alderbrook,NR,20114,Y
+1020,HOME,143 Quarry Road,Fenwick Hollow,NR,20388,Y
+1021,HOME,150 Maple Lane,Greyharbour,EA,21507,Y
+1022,HOME,157 Heron Close,Larchmere,EA,21942,Y
+1023,HOME,164 Foundry Row,Pinecastle,SO,23061,Y
+1024,HOME,171 Orchard Way,Saltmeadow,WE,24875,Y
+1025,HOME,178 Lantern Street,Alderbrook,NR,20114,Y
+1025,WORK,41 Orchard Way,Larchmere,EA,21942,Y
+1026,HOME,185 Mill Race,Fenwick Hollow,NR,20388,Y
+1027,HOME,192 Saffron Court,Greyharbour,EA,21507,Y
+1028,HOME,199 Tanner Walk,Larchmere,EA,21942,Y
+1029,HOME,16 Willow Bank,Pinecastle,SO,23061,Y
+1030,HOME,23 Quarry Road,Saltmeadow,WE,24875,Y
+1031,HOME,30 Maple Lane,Alderbrook,NR,20114,Y
+1032,HOME,37 Heron Close,Fenwick Hollow,NR,20388,Y
+1033,HOME,44 Foundry Row,Greyharbour,EA,21507,N
+1034,HOME,51 Orchard Way,Larchmere,EA,21942,Y
+1035,HOME,58 Lantern Street,Pinecastle,SO,23061,Y
+1036,HOME,65 Mill Race,Saltmeadow,WE,24875,Y
+1037,HOME,72 Saffron Court,Alderbrook,NR,20114,Y
+1038,HOME,79 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1039,HOME,86 Willow Bank,Greyharbour,EA,21507,Y
+1040,HOME,93 Quarry Road,Larchmere,EA,21942,Y
+1041,HOME,100 Maple Lane,Pinecastle,SO,23061,N
+1041,WORK,48 Lantern Street,Pinecastle,SO,23061,N
+1042,HOME,107 Heron Close,Saltmeadow,WE,24875,Y
+1043,HOME,114 Foundry Row,Alderbrook,NR,20114,Y
+1044,HOME,121 Orchard Way,Fenwick Hollow,NR,20388,Y
+1045,HOME,128 Lantern Street,Greyharbour,EA,21507,Y
+1046,HOME,135 Mill Race,Larchmere,EA,21942,Y
+1047,HOME,142 Saffron Court,Pinecastle,SO,23061,Y
+1048,HOME,149 Tanner Walk,Saltmeadow,WE,24875,Y
+1050,HOME,163 Quarry Road,Fenwick Hollow,NR,20388,Y
+1051,HOME,170 Maple Lane,Greyharbour,EA,21507,Y
+1052,HOME,177 Heron Close,Larchmere,EA,21942,Y
+1053,HOME,184 Foundry Row,Pinecastle,SO,23061,Y
+1054,HOME,191 Orchard Way,Saltmeadow,WE,24875,Y
+1055,HOME,198 Lantern Street,Alderbrook,NR,20114,Y
+1056,HOME,15 Mill Race,Fenwick Hollow,NR,20388,Y
+1057,HOME,22 Saffron Court,Greyharbour,EA,21507,Y
+1058,HOME,29 Tanner Walk,Larchmere,EA,21942,Y
+1059,HOME,36 Willow Bank,Pinecastle,SO,23061,Y
+1060,HOME,43 Quarry Road,Saltmeadow,WE,24875,Y
+1061,HOME,50 Maple Lane,Alderbrook,NR,20114,Y
+1062,HOME,57 Heron Close,Fenwick Hollow,NR,20388,Y
+1063,HOME,64 Foundry Row,Greyharbour,EA,21507,Y
+1064,HOME,71 Orchard Way,Larchmere,EA,21942,Y
+1065,HOME,78 Lantern Street,Pinecastle,SO,23061,Y
+1066,HOME,85 Mill Race,Saltmeadow,WE,24875,Y
+1067,HOME,92 Saffron Court,Alderbrook,NR,20114,Y
+1068,HOME,99 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1069,HOME,106 Willow Bank,Greyharbour,EA,21507,Y
+1070,HOME,113 Quarry Road,Larchmere,EA,21942,Y
+1071,HOME,120 Maple Lane,Pinecastle,SO,23061,Y
+1072,HOME,127 Heron Close,Saltmeadow,WE,24875,Y
+1073,HOME,134 Foundry Row,Alderbrook,NR,20114,Y
+1074,HOME,141 Orchard Way,Fenwick Hollow,NR,20388,Y
+1075,HOME,148 Lantern Street,Greyharbour,EA,21507,Y
+1076,HOME,155 Mill Race,Larchmere,EA,21942,Y
+1077,HOME,162 Saffron Court,Pinecastle,SO,23061,Y
+1078,HOME,169 Tanner Walk,Saltmeadow,WE,24875,Y
+1079,HOME,176 Willow Bank,Alderbrook,NR,20114,Y
+1080,HOME,183 Quarry Road,Fenwick Hollow,NR,20388,Y
+1081,HOME,190 Maple Lane,Greyharbour,EA,21507,Y
+1082,HOME,197 Heron Close,Larchmere,EA,21942,Y
+1083,HOME,14 Foundry Row,Pinecastle,SO,23061,Y
+1084,HOME,21 Orchard Way,Saltmeadow,WE,24875,Y
+1085,HOME,28 Lantern Street,Alderbrook,NR,20114,Y
+1086,HOME,35 Mill Race,Fenwick Hollow,NR,20388,Y
+1087,HOME,42 Saffron Court,Greyharbour,EA,21507,Y
+1088,HOME,49 Tanner Walk,Larchmere,EA,21942,Y
+1089,HOME,56 Willow Bank,Pinecastle,SO,23061,Y
+1090,HOME,63 Quarry Road,Saltmeadow,WE,24875,Y
+1091,HOME,70 Maple Lane,Alderbrook,NR,20114,Y
+1092,HOME,77 Heron Close,Fenwick Hollow,NR,20388,Y
+1093,HOME,84 Foundry Row,Greyharbour,EA,21507,Y
+1094,HOME,91 Orchard Way,Larchmere,EA,21942,Y
+1095,HOME,98 Lantern Street,Pinecastle,SO,23061,Y
+1096,HOME,105 Mill Race,Saltmeadow,WE,24875,Y
+1097,HOME,112 Saffron Court,Alderbrook,NR,20114,Y
+1098,HOME,119 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1099,HOME,126 Willow Bank,Greyharbour,EA,21507,Y
+1100,HOME,133 Quarry Road,Larchmere,EA,21942,Y
+1101,HOME,140 Maple Lane,Pinecastle,SO,23061,Y
+1102,HOME,17 Heron Close,Fenwick Hollow,NR,20388,Y
+1103,HOME,154 Foundry Row,Alderbrook,NR,20114,Y
+1104,HOME,31 Orchard Way,Larchmere,EA,21942,Y
+1105,HOME,168 Lantern Street,Greyharbour,EA,21507,Y
+1106,HOME,45 Mill Race,Saltmeadow,WE,24875,Y
+1107,HOME,182 Saffron Court,Pinecastle,SO,23061,Y
+1108,HOME,59 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1109,HOME,196 Willow Bank,Alderbrook,NR,20114,Y
+1110,HOME,73 Quarry Road,Larchmere,EA,21942,Y
+1111,HOME,20 Maple Lane,Greyharbour,EA,21507,Y
+1112,HOME,17 Heron Close,Fenwick Hollow,NR,20388,Y
+1113,HOME,34 Foundry Row,Pinecastle,SO,23061,Y
+1114,HOME,87 Heron Close,Saltmeadow,WE,24875,Y
+1115,HOME,48 Lantern Street,Alderbrook,NR,20114,Y
+1116,HOME,55 Mill Race,Fenwick Hollow,NR,20388,Y
+1117,HOME,62 Saffron Court,Greyharbour,EA,21507,Y
+1118,HOME,69 Tanner Walk,Larchmere,EA,21942,Y
+1119,HOME,76 Willow Bank,Pinecastle,SO,23061,Y
+1120,HOME,83 Quarry Road,Saltmeadow,WE,24875,Y
+1121,HOME,90 Maple Lane,Alderbrook,NR,20114,Y
+1122,HOME,97 Heron Close,Fenwick Hollow,NR,20388,Y
+1123,HOME,104 Foundry Row,Greyharbour,EA,21507,Y
+1124,HOME,111 Orchard Way,Larchmere,EA,21942,Y
+1125,HOME,118 Lantern Street,Pinecastle,SO,23061,Y
+1126,HOME,125 Mill Race,Saltmeadow,WE,24875,Y
+1127,HOME,132 Saffron Court,Alderbrook,NR,20114,Y
+1128,HOME,139 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1129,HOME,146 Willow Bank,Greyharbour,EA,21507,Y
+1130,HOME,153 Quarry Road,Larchmere,EA,21942,Y
+1131,HOME,160 Maple Lane,Pinecastle,SO,23061,Y
+1132,HOME,167 Heron Close,Saltmeadow,WE,24875,Y
+1133,HOME,174 Foundry Row,Alderbrook,NR,20114,Y
+1134,HOME,181 Orchard Way,Fenwick Hollow,NR,20388,Y
+1135,HOME,188 Lantern Street,Greyharbour,EA,21507,Y
+1136,HOME,195 Mill Race,Larchmere,EA,21942,Y
+1137,HOME,12 Saffron Court,Pinecastle,SO,23061,Y
+1138,HOME,19 Tanner Walk,Saltmeadow,WE,24875,Y
+1139,HOME,26 Willow Bank,Alderbrook,NR,20114,Y
+1140,HOME,33 Quarry Road,Fenwick Hollow,NR,20388,Y
+1141,HOME,40 Maple Lane,Greyharbour,EA,21507,Y
+1142,HOME,47 Heron Close,Larchmere,EA,21942,Y
+1143,HOME,54 Foundry Row,Pinecastle,SO,23061,Y
+1144,HOME,61 Orchard Way,Saltmeadow,WE,24875,Y
+1145,HOME,68 Lantern Street,Alderbrook,NR,20114,Y
+1146,HOME,75 Mill Race,Fenwick Hollow,NR,20388,Y
+1147,HOME,82 Saffron Court,Greyharbour,EA,21507,Y
+1148,HOME,89 Tanner Walk,Larchmere,EA,21942,Y
+1149,HOME,96 Willow Bank,Pinecastle,SO,23061,Y
+1150,HOME,103 Quarry Road,Saltmeadow,WE,24875,Y
+1151,HOME,110 Maple Lane,Alderbrook,NR,20114,Y
+1152,HOME,117 Heron Close,Fenwick Hollow,NR,20388,Y
+1153,HOME,124 Foundry Row,Greyharbour,EA,21507,Y
+1154,HOME,131 Orchard Way,Larchmere,EA,21942,Y
+1155,HOME,138 Lantern Street,Pinecastle,SO,23061,Y
+1156,HOME,145 Mill Race,Saltmeadow,WE,24875,Y
+1157,HOME,152 Saffron Court,Alderbrook,NR,20114,Y
+1158,HOME,159 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1159,HOME,166 Willow Bank,Greyharbour,EA,21507,Y
+1160,HOME,173 Quarry Road,Larchmere,EA,21942,Y
+1161,HOME,180 Maple Lane,Pinecastle,SO,23061,Y
+1162,HOME,187 Heron Close,Saltmeadow,WE,24875,Y
+1163,HOME,194 Foundry Row,Alderbrook,NR,20114,Y
+1164,HOME,11 Orchard Way,Fenwick Hollow,NR,20388,Y
+1165,HOME,18 Lantern Street,Greyharbour,EA,21507,Y
+1166,HOME,25 Mill Race,Larchmere,EA,21942,Y
+1167,HOME,32 Saffron Court,Pinecastle,SO,23061,Y
+1168,HOME,39 Tanner Walk,Saltmeadow,WE,24875,Y
+1169,HOME,46 Willow Bank,Alderbrook,NR,20114,Y
+1170,HOME,53 Quarry Road,Fenwick Hollow,NR,20388,Y
+1171,HOME,60 Maple Lane,Greyharbour,EA,21507,Y
+1172,HOME,67 Heron Close,Larchmere,EA,21942,Y
+1173,HOME,74 Foundry Row,Pinecastle,SO,23061,Y
+1174,HOME,81 Orchard Way,Saltmeadow,WE,24875,Y
+1175,HOME,88 Lantern Street,Alderbrook,NR,20114,Y
+1176,HOME,95 Mill Race,Fenwick Hollow,NR,20388,Y
+1177,HOME,102 Saffron Court,Greyharbour,EA,21507,Y
+1178,HOME,109 Tanner Walk,Larchmere,EA,21942,Y
+1179,HOME,116 Willow Bank,Pinecastle,SO,23061,Y
+1180,HOME,123 Quarry Road,Saltmeadow,WE,24875,Y
+1181,HOME,130 Maple Lane,Alderbrook,NR,20114,Y
+1182,HOME,137 Heron Close,Fenwick Hollow,NR,20388,Y
+1183,HOME,144 Foundry Row,Greyharbour,EA,21507,Y
+1184,HOME,151 Orchard Way,Larchmere,EA,21942,Y
+1185,HOME,158 Lantern Street,Pinecastle,SO,23061,Y
+1186,HOME,165 Mill Race,Saltmeadow,WE,24875,Y
+1187,HOME,172 Saffron Court,Alderbrook,NR,20114,Y
+1188,HOME,179 Tanner Walk,Fenwick Hollow,NR,20388,Y
+1189,HOME,186 Willow Bank,Greyharbour,EA,21507,Y
+1190,HOME,193 Quarry Road,Larchmere,EA,21942,Y
+1191,HOME,10 Maple Lane,Pinecastle,SO,23061,Y
+1192,HOME,17 Heron Close,Saltmeadow,WE,24875,Y
+1193,HOME,24 Foundry Row,Alderbrook,NR,20114,Y
+1194,HOME,31 Orchard Way,Fenwick Hollow,NR,20388,Y
+1195,HOME,38 Lantern Street,Greyharbour,EA,21507,Y
+1196,HOME,45 Mill Race,Larchmere,EA,21942,Y
+1197,HOME,52 Saffron Court,Pinecastle,SO,23061,Y
+1198,HOME,59 Tanner Walk,Saltmeadow,WE,24875,Y
+1199,HOME,66 Willow Bank,Alderbrook,NR,20114,Y
+1200,HOME,73 Quarry Road,Fenwick Hollow,NR,20388,Y

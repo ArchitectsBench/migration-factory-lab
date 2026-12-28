@@ -1,0 +1,196 @@
+{
+  "process": "Catalogue mailing",
+  "summary": "Built the five-model Dataform SQL pipeline (stg_selected_members, int_candidates_after_exclusions, int_deduped_candidates, final_mailing_list, control_group) and 15 Dataform assertions driven by a single run_date variable (2026-12-01). Per the owner's decision to produce the same rows as today, T1 (disabled staff exclusion in workflow 2 container 12) was left out, and the plan's proposed changes to workflow 2 tool 8 address selection (T4) were not built so today's exact HOME/WORK join and IFNULL semantics are preserved. The one-off exclusion of member_id 1047 (T3) is implemented as a visible manual_member_exclusions CTE inside int_candidates_after_exclusions rather than a separate BigQuery source table since sources.json lists only the four source tables. Workflow 3 Unique deduplication (T9) preserves member_id ASC as primary sort with deterministic tie-breakers (address_source, mail_city, mail_state, first_name) that do not alter results when member_id is unique. Issue-month folder parameterization (T2) was not needed in SQL because Dataform outputs BigQuery tables rather than share CSV paths, and row-by-row parity checks Q1-Q3 are performed by plain code outside Dataform assertions. plan.json and plan.md agree on all models, rules, traps, and parameters. Under change-01, R9 control-group holdback was updated from every 20th member_id (MOD(member_id, 20) = 0) to every 10th member_id (MOD(member_id, 10) = 0).",
+  "run_parameters": [
+    {
+      "name": "run_date",
+      "value": "2026-12-01",
+      "meaning": "Run-date cutoff used for member join_date (R2) and 18th-birthday age cutoff (R4).",
+      "replaces": "Hardcoded '2026-12-01' in 1 - Select Members tool 4 and 2 - Apply Exclusions tool 6."
+    }
+  ],
+  "models": [
+    {
+      "name": "stg_selected_members",
+      "file": "definitions/stg_selected_members.sqlx",
+      "does": "Selects active members who joined on or before run_date, reproducing stg_candidates.",
+      "rules": ["R1", "R2"],
+      "traps": ["T2", "T7"]
+    },
+    {
+      "name": "int_candidates_after_exclusions",
+      "file": "definitions/int_candidates_after_exclusions.sqlx",
+      "does": "Excludes MAIL opt-outs, under-18s, manual exclusion 1047, and do_not_contact matches, and attaches preferred valid mailing addresses (HOME then WORK).",
+      "rules": ["R3", "R4", "R5", "R6", "R7"],
+      "traps": ["T2", "T3", "T4", "T5", "T6", "T7", "T8"]
+    },
+    {
+      "name": "int_deduped_candidates",
+      "file": "definitions/int_deduped_candidates.sqlx",
+      "does": "Keeps the 8 mailing columns, deduplicates to the lowest member_id per (last_name, mail_line1, mail_postcode), and assigns mail_group by MOD(member_id, 10).",
+      "rules": ["R8", "R9"],
+      "traps": ["T6", "T9", "T10"]
+    },
+    {
+      "name": "final_mailing_list",
+      "file": "definitions/final_mailing_list.sqlx",
+      "does": "Outputs the 9-column final mailing list rows where mail_group = 'MAIL'.",
+      "rules": ["R10"],
+      "traps": []
+    },
+    {
+      "name": "control_group",
+      "file": "definitions/control_group.sqlx",
+      "does": "Outputs the 9-column held-back control group rows where mail_group = 'CONTROL'.",
+      "rules": ["R10"],
+      "traps": []
+    }
+  ],
+  "outputs": [
+    {
+      "today": "stg_candidates",
+      "model": "stg_selected_members",
+      "key": ["member_id"]
+    },
+    {
+      "today": "2 - Candidates After Exclusions.csv",
+      "model": "int_candidates_after_exclusions",
+      "key": ["member_id"]
+    },
+    {
+      "today": "3 - Control Group.csv",
+      "model": "control_group",
+      "key": ["member_id"]
+    },
+    {
+      "today": "3 - Final Mailing List.csv",
+      "model": "final_mailing_list",
+      "key": ["member_id"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "A1",
+      "file": "definitions/tests/test_r1_active_status_only.sqlx",
+      "checks": "Asserts every row in stg_selected_members has status = 'ACTIVE' and no NULL or non-active status passes.",
+      "covers": ["R1", "T7"]
+    },
+    {
+      "id": "A2",
+      "file": "definitions/tests/test_r2_join_date_cutoff.sqlx",
+      "checks": "Asserts every row in stg_selected_members has a non-null join_date on or before run_date.",
+      "covers": ["R2", "T2", "T7"]
+    },
+    {
+      "id": "A3",
+      "file": "definitions/tests/test_step1_completeness.sqlx",
+      "checks": "Asserts no active member who joined on or before run_date is missing from stg_selected_members.",
+      "covers": ["R1", "R2", "T2"]
+    },
+    {
+      "id": "A4",
+      "file": "definitions/tests/test_r3_mail_opt_outs_excluded.sqlx",
+      "checks": "Asserts no candidate in int_candidates_after_exclusions has a MAIL opt-out record.",
+      "covers": ["R3", "T7"]
+    },
+    {
+      "id": "A5",
+      "file": "definitions/tests/test_r4_age_18_cutoff.sqlx",
+      "checks": "Asserts every candidate in int_candidates_after_exclusions has a non-null birth_date aged 18 or over on run_date.",
+      "covers": ["R4", "T2", "T5", "T7"]
+    },
+    {
+      "id": "A6",
+      "file": "definitions/tests/test_r5_manual_exclusion_1047.sqlx",
+      "checks": "Asserts manually excluded member_id 1047 is absent from int_candidates_after_exclusions and both final outputs.",
+      "covers": ["R5", "T3"]
+    },
+    {
+      "id": "A7",
+      "file": "definitions/tests/test_t1_staff_not_excluded.sqlx",
+      "checks": "Asserts eligible STAFF members who pass live exclusions remain in int_candidates_after_exclusions, proving the disabled staff filter was left out.",
+      "covers": ["T1"]
+    },
+    {
+      "id": "A8",
+      "file": "definitions/tests/test_r6_valid_address_and_home_preference.sqlx",
+      "checks": "Asserts every candidate after exclusions has a valid address and address_source reflects HOME-before-WORK preference.",
+      "covers": ["R6", "T4"]
+    },
+    {
+      "id": "A9",
+      "file": "definitions/tests/test_r7_do_not_contact_excluded.sqlx",
+      "checks": "Asserts no candidate after exclusions matches do_not_contact on exact (last_name, line1, postcode) regardless of added_date.",
+      "covers": ["R7", "T6", "T7", "T8"]
+    },
+    {
+      "id": "A10",
+      "file": "definitions/tests/test_step2_completeness.sqlx",
+      "checks": "Asserts no eligible candidate from stg_selected_members is wrongly dropped in step 2 (e.g., by NULLs in anti-joins).",
+      "covers": ["R3", "R4", "R5", "R6", "R7", "T7"]
+    },
+    {
+      "id": "A11",
+      "file": "definitions/tests/test_r8_unique_name_and_address.sqlx",
+      "checks": "Asserts (last_name, mail_line1, mail_postcode) is unique and member_id is non-null in int_deduped_candidates.",
+      "covers": ["R8", "T6", "T9"]
+    },
+    {
+      "id": "A12",
+      "file": "definitions/tests/test_r8_lowest_member_id_kept.sqlx",
+      "checks": "Asserts deduplication keeps the lowest member_id per (last_name, mail_line1, mail_postcode) and loses no group.",
+      "covers": ["R8", "T9"]
+    },
+    {
+      "id": "A13",
+      "file": "definitions/tests/test_r9_mail_group_modulo_20.sqlx",
+      "checks": "Asserts mail_group is 'CONTROL' strictly when MOD(member_id, 10) = 0 and 'MAIL' otherwise.",
+      "covers": ["R9", "T10"]
+    },
+    {
+      "id": "A14",
+      "file": "definitions/tests/test_r10_output_group_labels.sqlx",
+      "checks": "Asserts final_mailing_list holds only MAIL rows (MOD(member_id, 10) != 0) and control_group holds only CONTROL rows (MOD(member_id, 10) = 0).",
+      "covers": ["R10", "T10"]
+    },
+    {
+      "id": "A15",
+      "file": "definitions/tests/test_r10_disjoint_and_complete_split.sqlx",
+      "checks": "Asserts final_mailing_list and control_group are a disjoint and complete partition of int_deduped_candidates.",
+      "covers": ["R10"]
+    }
+  ],
+  "coverage": [
+    {"id": "R1", "status": "built", "where": ["stg_selected_members"], "why": ""},
+    {"id": "R2", "status": "built", "where": ["stg_selected_members"], "why": ""},
+    {"id": "R3", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "R4", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "R5", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "R6", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "R7", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "R8", "status": "built", "where": ["int_deduped_candidates"], "why": ""},
+    {"id": "R9", "status": "built", "where": ["int_deduped_candidates"], "why": ""},
+    {"id": "R10", "status": "built", "where": ["final_mailing_list", "control_group"], "why": ""},
+    {"id": "T1", "status": "left_out", "where": [], "why": "Switched off in workflow 2 container 12 today, and the owner decided staff stay mailed as today."},
+    {"id": "T2", "status": "built", "where": ["stg_selected_members", "int_candidates_after_exclusions"], "why": ""},
+    {"id": "T3", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "T4", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "T5", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "T6", "status": "built", "where": ["int_candidates_after_exclusions", "int_deduped_candidates"], "why": ""},
+    {"id": "T7", "status": "built", "where": ["stg_selected_members", "int_candidates_after_exclusions"], "why": ""},
+    {"id": "T8", "status": "built", "where": ["int_candidates_after_exclusions"], "why": ""},
+    {"id": "T9", "status": "built", "where": ["int_deduped_candidates"], "why": ""},
+    {"id": "T10", "status": "built", "where": ["int_deduped_candidates"], "why": ""}
+  ],
+  "changes": [
+    {
+      "id": "change-01",
+      "what": "Alters plan rule R9 (and trap T10) so mail_group is 'CONTROL' when MOD(member_id, 10) = 0 instead of MOD(member_id, 20) = 0, moving deduplicated candidates with member_id divisible by 10 but not 20 from final_mailing_list to control_group. Took the reading that changes least by updating the divisor on member_id from 20 to 10 (keeping MOD(member_id, 10) = 0), rather than switching to row-sequence numbering such as MOD(ROW_NUMBER(), 10) = 0.",
+      "files": [
+        "definitions/int_deduped_candidates.sqlx",
+        "definitions/tests/test_r9_mail_group_modulo_20.sqlx",
+        "definitions/tests/test_r10_output_group_labels.sqlx"
+      ]
+    }
+  ]
+}

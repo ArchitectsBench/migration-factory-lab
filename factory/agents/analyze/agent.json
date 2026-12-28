@@ -1,0 +1,8 @@
+{
+  "name": "analyze",
+  "purpose": "Reads a set of Alteryx workflows that belong to one process and writes one migration plan across all of them.",
+  "tools": ["read_file", "write_file", "edit_file"],
+  "outputs": ["plan.md", "plan.json"],
+  "budget": {"max_model_calls": 30, "max_total_tokens": 800000},
+  "repair_turns": 1
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration factory lab: stage 1 chat</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6678; --line:#d9dee8; --bg:#f6f7fa; --card:#fff; --accent:#3b4fd8; --warn:#8a5a00; --warnbg:#fff4d6; --ok:#17603a; --okbg:#e3f5ea; --err:#8c1d1d; --errbg:#fde8e8; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8ebf2; --muted:#a2abbd; --line:#343b4b; --bg:#141821; --card:#1c2230; --accent:#8fa0ff; --warn:#ffd27a; --warnbg:#3a2f12; --ok:#8fe0b0; --okbg:#143524; --err:#ffb3b3; --errbg:#401a1a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 140px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .banner { border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+  .banner.ok { background: var(--okbg); color: var(--ok); }
+  .banner.warn { background: var(--warnbg); color: var(--warn); }
+  .facts { color: var(--muted); font-size: 13px; margin: -8px 0 16px; }
+  .msg { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.you { border-color: var(--accent); }
+  .msg.error { background: var(--errbg); color: var(--err); border-color: transparent; }
+  .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .tools { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  form { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 16px; }
+  .row { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; }
+  textarea { flex: 1; min-height: 52px; max-height: 200px; resize: vertical; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 0 18px; background: var(--accent); color: #fff; cursor: pointer; }
+  button.plain { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { max-width: 820px; margin: 6px auto 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Migration factory lab</h1>
+  <p class="sub">Stage 1: our own page talking to the Antigravity loop. Everything here is made up.</p>
+  <div id="banner" class="banner warn">Checking the connection...</div>
+  <div id="facts" class="facts"></div>
+  <div id="log" aria-live="polite"></div>
+</main>
+<form id="form">
+  <div class="row">
+    <textarea id="box" placeholder="Type a message. Enter sends, Shift+Enter makes a new line." aria-label="Message"></textarea>
+    <button id="send" type="submit">Send</button>
+    <button id="fresh" type="button" class="plain">New chat</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</form>
+<script>
+const log = document.getElementById('log'), box = document.getElementById('box'), send = document.getElementById('send');
+let conversationId = localStorage.getItem('lab-conversation');
+
+async function newConversation() {
+  const r = await fetch('/api/new', {method: 'POST'});
+  conversationId = (await r.json()).conversation_id;
+  localStorage.setItem('lab-conversation', conversationId);
+  log.textContent = '';
+  showHint();
+}
+function showHint() { document.getElementById('hint').textContent = 'Conversation ' + conversationId; }
+
+function add(kind, who, text) {
+  const d = document.createElement('div'); d.className = 'msg ' + kind;
+  const w = document.createElement('div'); w.className = 'who'; w.textContent = who;
+  const t = document.createElement('div'); t.textContent = text || '';
+  d.append(w, t); log.append(d); d.scrollIntoView({block: 'end'});
+  return {box: d, text: t};
+}
+
+async function status() {
+  const s = await (await fetch('/api/status')).json();
+  const b = document.getElementById('banner');
+  b.className = 'banner ' + (s.ready && s.backend === 'cloud' ? 'ok' : 'warn');
+  b.textContent = s.backend === 'practice' ? 'Practice mode: no AI is called. The page only repeats what you type.'
+    : s.ready ? 'Connected to cloud project ' + s.project + '.' : 'Not connected yet. ' + s.why;
+  document.getElementById('facts').textContent = 'Running on ' + s.where + ' as ' + s.runs_as + ' · ' + s.library + ' · the loop may only touch ' + (s.chat_workspace || s.workspace) +
+    ' · files there: ' + (s.files_in_workspace.length ? s.files_in_workspace.join(', ') : 'none');
+}
+
+document.getElementById('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = box.value.trim();
+  if (!message) { box.focus(); return; }
+  box.value = ''; send.disabled = true;
+  add('you', 'You', message);
+  const out = add('', 'Assistant', '');
+  try {
+    const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message, conversation_id: conversationId})});
+    if (!r.ok) { out.box.classList.add('error'); out.text.textContent = (await r.json()).error; return; }
+    const reader = r.body.getReader(), decoder = new TextDecoder(); let buffer = '';
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      buffer += decoder.decode(value, {stream: true});
+      let cut;
+      while ((cut = buffer.indexOf('\n\n')) >= 0) {
+        const line = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+        if (!line.startsWith('data: ')) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.kind === 'text') out.text.textContent += ev.text;
+        else if (ev.kind === 'error') { out.box.classList.add('error'); out.text.textContent += ev.text; }
+        else if (ev.kind === 'tools') {
+          const t = document.createElement('div'); t.className = 'tools';
+          t.textContent = 'Actions taken: ' + ev.calls.map(c => c.name + (c.path ? ' (' + c.path + ')' : '')).join(', ');
+          out.box.append(t);
+        } else if (ev.kind === 'done' && ev.usage && ev.usage.total_tokens) {
+          const t = document.createElement('div'); t.className = 'tools';
+          t.textContent = ev.usage.total_tokens + ' tokens for this reply, as the library reports it'; out.box.append(t);
+        }
+        out.box.scrollIntoView({block: 'end'});
+      }
+    }
+  } catch (err) { out.box.classList.add('error'); out.text.textContent = 'The page could not reach the server: ' + err; }
+  finally { send.disabled = false; box.focus(); status(); }
+});
+box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('form').requestSubmit(); } });
+document.getElementById('fresh').addEventListener('click', newConversation);
+(async () => { if (!conversationId) await newConversation(); else showHint(); status(); })();
+</script>
+</body>
+</html>

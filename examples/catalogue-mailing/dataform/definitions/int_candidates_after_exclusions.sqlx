@@ -1,0 +1,114 @@
+-- Carries rules R3, R4, R5, R6, R7 and traps T2, T3, T4, T5, T6, T7, T8 (T1 disabled staff filter intentionally left out).
+config {
+  type: "table",
+  description: "Eligible mailing candidates after opt-out, age, manual, valid-address, and do-not-contact exclusions."
+}
+
+WITH
+  manual_member_exclusions AS (
+    -- R5 / T3: One-off exclusion from workflow 2 tool 7 ("Removed at the request of the membership desk").
+    SELECT 1047 AS member_id
+  ),
+
+  eligible_members AS (
+    SELECT
+      m.member_id,
+      m.household_id,
+      m.first_name,
+      m.last_name,
+      m.birth_date,
+      m.status,
+      m.member_type,
+      m.join_date
+    FROM ${ref("stg_selected_members")} AS m
+    WHERE
+      -- R3 / T7: Exclude members with at least one MAIL opt-out record.
+      NOT EXISTS (
+        SELECT 1
+        FROM ${ref("mail_opt_outs")} AS opt
+        WHERE opt.member_id = m.member_id
+          AND opt.channel = 'MAIL'
+      )
+      -- R4 / T2 / T5 / T7: Keep members aged 18 or over on run_date (NULL birth_date dropped).
+      AND m.birth_date <= DATE_ADD(DATE '${dataform.projectConfig.vars.run_date}', INTERVAL -216 MONTH)
+      -- R5 / T3 / T7: Exclude manual patch member_id 1047 (NULL member_id dropped like <> 1047).
+      AND m.member_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM manual_member_exclusions AS ex
+        WHERE ex.member_id = m.member_id
+      )
+  ),
+
+  preferred_addresses AS (
+    -- R6 / T4: Preserves today's exact tool 8 query (HOME then WORK via IFNULL; valid rows required).
+    SELECT
+      m.member_id AS addr_member_id,
+      IFNULL(h.line1, w.line1) AS mail_line1,
+      IFNULL(h.city, w.city) AS mail_city,
+      IFNULL(h.state, w.state) AS mail_state,
+      IFNULL(h.postcode, w.postcode) AS mail_postcode,
+      CASE
+        WHEN h.member_id IS NOT NULL THEN 'HOME'
+        ELSE 'WORK'
+      END AS address_source
+    FROM (
+      SELECT DISTINCT member_id
+      FROM ${ref("addresses")}
+      WHERE is_valid = 'Y'
+    ) AS m
+    LEFT JOIN ${ref("addresses")} AS h
+      ON h.member_id = m.member_id
+     AND h.address_type = 'HOME'
+     AND h.is_valid = 'Y'
+    LEFT JOIN ${ref("addresses")} AS w
+      ON w.member_id = m.member_id
+     AND w.address_type = 'WORK'
+     AND w.is_valid = 'Y'
+  ),
+
+  candidates_with_address AS (
+    -- R6: Inner join keeps only members with a valid address and drops join keys.
+    SELECT
+      em.member_id,
+      em.household_id,
+      em.first_name,
+      em.last_name,
+      em.birth_date,
+      em.status,
+      em.member_type,
+      em.join_date,
+      pa.mail_line1,
+      pa.mail_city,
+      pa.mail_state,
+      pa.mail_postcode,
+      pa.address_source
+    FROM eligible_members AS em
+    INNER JOIN preferred_addresses AS pa
+      ON pa.addr_member_id = em.member_id
+  )
+
+-- R7 / T6 / T7 / T8: Remove exact case- and space-sensitive matches on do_not_contact (ignoring added_date).
+-- T1: Disabled container 12 (member_type != 'STAFF') does not run today and is intentionally omitted.
+SELECT
+  c.member_id,
+  c.household_id,
+  c.first_name,
+  c.last_name,
+  c.birth_date,
+  c.status,
+  c.member_type,
+  c.join_date,
+  c.mail_line1,
+  c.mail_city,
+  c.mail_state,
+  c.mail_postcode,
+  c.address_source
+FROM candidates_with_address AS c
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ${ref("do_not_contact")} AS dnc
+  WHERE dnc.last_name = c.last_name
+    AND dnc.line1 = c.mail_line1
+    AND dnc.postcode = c.mail_postcode
+)

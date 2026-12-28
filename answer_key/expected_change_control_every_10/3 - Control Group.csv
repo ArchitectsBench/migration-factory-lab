@@ -1,0 +1,20 @@
+member_id,first_name,last_name,mail_line1,mail_city,mail_state,mail_postcode,address_source,mail_group
+1010,Finn,Hartwood,73 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1020,Kira,Rowanby,143 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL
+1030,Sol,Hartwood,23 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1040,Esme,Rowanby,93 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1050,Mina,Hartwood,163 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL
+1060,Tess,Rowanby,43 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1070,Dov,Hartwood,113 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1080,Greta,Rowanby,183 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL
+1090,Quin,Hartwood,63 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1100,Finn,Rowanby,133 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1120,Sol,Rowanby,83 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1130,Ada,Hartwood,153 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1140,Mina,Rowanby,33 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL
+1150,Dov,Hartwood,103 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1160,Pia,Rowanby,173 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1170,Kira,Hartwood,53 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL
+1180,Jude,Rowanby,123 Quarry Road,Saltmeadow,WE,24875,HOME,CONTROL
+1190,Pia,Hartwood,193 Quarry Road,Larchmere,EA,21942,HOME,CONTROL
+1200,Leo,Rowanby,73 Quarry Road,Fenwick Hollow,NR,20388,HOME,CONTROL

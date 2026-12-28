@@ -1,0 +1,155 @@
+member_id,first_name,last_name,mail_line1,mail_city,mail_state,mail_postcode,address_source,mail_group
+1001,Esme,Alder,10 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1002,Cleo,Dunmore,17 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1004,Rhea,Juniper,31 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1006,Quin,Pennywell,45 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1008,Kira,Birchfield,59 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1009,Mina,Eastwick,27 Heron Close,Fenwick Hollow,NR,20388,WORK,MAIL
+1010,Finn,Hartwood,73 Quarry Road,Larchmere,EA,21942,HOME,MAIL
+1012,Rhea,Northcote,87 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1014,Kira,Thistledown,101 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1016,Sol,Fennimore,115 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1018,Greta,Larkspur,129 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1022,Ben,Dunmore,157 Heron Close,Larchmere,EA,21942,HOME,MAIL
+1024,Hugo,Juniper,171 Orchard Way,Saltmeadow,WE,24875,HOME,MAIL
+1025,Kira,Marlowe,178 Lantern Street,Alderbrook,NR,20114,HOME,MAIL
+1026,Ben,Pennywell,185 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1028,Ben,Birchfield,199 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1030,Sol,Hartwood,23 Quarry Road,Saltmeadow,WE,24875,HOME,MAIL
+1031,Mina,Kestrel,30 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1032,Ada,Northcote,37 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1034,Opal,Thistledown,51 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1036,Sol,Fennimore,65 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1038,Rhea,Larkspur,79 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1039,Tess,Oakhurst,86 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1042,Jude,Dunmore,107 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1044,Esme,Juniper,121 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1046,Ines,Pennywell,135 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1048,Cleo,Birchfield,149 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1050,Mina,Hartwood,163 Quarry Road,Fenwick Hollow,NR,20388,HOME,MAIL
+1052,Mina,Northcote,177 Heron Close,Larchmere,EA,21942,HOME,MAIL
+1054,Leo,Thistledown,191 Orchard Way,Saltmeadow,WE,24875,HOME,MAIL
+1056,Ada,Fennimore,15 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1057,Rhea,Ironbridge,22 Saffron Court,Greyharbour,EA,21507,HOME,MAIL
+1058,Sol,Larkspur,29 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1061,Tess,Alder,50 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1062,Ada,Dunmore,57 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1064,Finn,Juniper,71 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1065,Ada,Marlowe,78 Lantern Street,Pinecastle,SO,23061,HOME,MAIL
+1066,Mina,Pennywell,85 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1068,Cleo,Birchfield,99 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1069,Tess,Eastwick,106 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1070,Dov,Hartwood,113 Quarry Road,Larchmere,EA,21942,HOME,MAIL
+1072,Jude,Northcote,127 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1073,Ben,Quillfeather,134 Foundry Row,Alderbrook,NR,20114,HOME,MAIL
+1074,Opal,Thistledown,141 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1076,Tess,Fennimore,155 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1077,Mina,Ironbridge,162 Saffron Court,Pinecastle,SO,23061,HOME,MAIL
+1078,Pia,Larkspur,169 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1079,Pia,Oakhurst,176 Willow Bank,Alderbrook,NR,20114,HOME,MAIL
+1081,Tess,Alder,190 Maple Lane,Greyharbour,EA,21507,HOME,MAIL
+1082,Hugo,Dunmore,197 Heron Close,Larchmere,EA,21942,HOME,MAIL
+1084,Leo,Juniper,21 Orchard Way,Saltmeadow,WE,24875,HOME,MAIL
+1086,Quin,Pennywell,35 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1087,Noel,Stonefield,42 Saffron Court,Greyharbour,EA,21507,HOME,MAIL
+1088,Pia,Birchfield,49 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1089,Pia,Eastwick,56 Willow Bank,Pinecastle,SO,23061,HOME,MAIL
+1090,Quin,Hartwood,63 Quarry Road,Saltmeadow,WE,24875,HOME,MAIL
+1091,Cleo,Kestrel,70 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1092,Quin,Northcote,77 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1093,Cleo,Quillfeather,84 Foundry Row,Greyharbour,EA,21507,HOME,MAIL
+1094,Mina,Thistledown,91 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1095,Tess,Coppergate,98 Lantern Street,Pinecastle,SO,23061,HOME,MAIL
+1096,Pia,Fennimore,105 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1097,Hugo,Ironbridge,112 Saffron Court,Alderbrook,NR,20114,HOME,MAIL
+1098,Greta,Larkspur,119 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1099,Ben,Oakhurst,126 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1101,Greta,Alder,140 Maple Lane,Pinecastle,SO,23061,HOME,MAIL
+1103,Pia,Glasswell,154 Foundry Row,Alderbrook,NR,20114,HOME,MAIL
+1105,Sol,Marlowe,168 Lantern Street,Greyharbour,EA,21507,HOME,MAIL
+1107,Ben,Stonefield,182 Saffron Court,Pinecastle,SO,23061,HOME,MAIL
+1109,Leo,Eastwick,196 Willow Bank,Alderbrook,NR,20114,HOME,MAIL
+1111,Kira,Kestrel,20 Maple Lane,Greyharbour,EA,21507,HOME,MAIL
+1113,Sol,Quillfeather,34 Foundry Row,Pinecastle,SO,23061,HOME,MAIL
+1114,Pia,Thistledown,87 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1115,Sol,Coppergate,48 Lantern Street,Alderbrook,NR,20114,HOME,MAIL
+1116,Tess,Fennimore,55 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1117,Esme,Ironbridge,62 Saffron Court,Greyharbour,EA,21507,HOME,MAIL
+1118,Jude,Larkspur,69 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1119,Greta,Oakhurst,76 Willow Bank,Pinecastle,SO,23061,HOME,MAIL
+1121,Finn,Alder,90 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1122,Pia,Dunmore,97 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1123,Rhea,Glasswell,104 Foundry Row,Greyharbour,EA,21507,HOME,MAIL
+1124,Cleo,Juniper,111 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1125,Tess,Marlowe,118 Lantern Street,Pinecastle,SO,23061,HOME,MAIL
+1126,Finn,Pennywell,125 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1127,Cleo,Stonefield,132 Saffron Court,Alderbrook,NR,20114,HOME,MAIL
+1128,Greta,Birchfield,139 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1129,Esme,Eastwick,146 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1130,Ada,Hartwood,153 Quarry Road,Larchmere,EA,21942,HOME,MAIL
+1131,Noel,Kestrel,160 Maple Lane,Pinecastle,SO,23061,HOME,MAIL
+1132,Sol,Northcote,167 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1133,Ada,Quillfeather,174 Foundry Row,Alderbrook,NR,20114,HOME,MAIL
+1134,Pia,Thistledown,181 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1135,Dov,Coppergate,188 Lantern Street,Greyharbour,EA,21507,HOME,MAIL
+1136,Jude,Fennimore,195 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1137,Opal,Ironbridge,12 Saffron Court,Pinecastle,SO,23061,HOME,MAIL
+1138,Greta,Larkspur,19 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1139,Ines,Oakhurst,26 Willow Bank,Alderbrook,NR,20114,HOME,MAIL
+1141,Finn,Alder,40 Maple Lane,Greyharbour,EA,21507,HOME,MAIL
+1142,Ines,Dunmore,47 Heron Close,Larchmere,EA,21942,HOME,MAIL
+1143,Ben,Glasswell,54 Foundry Row,Pinecastle,SO,23061,HOME,MAIL
+1144,Ben,Juniper,61 Orchard Way,Saltmeadow,WE,24875,HOME,MAIL
+1145,Opal,Marlowe,68 Lantern Street,Alderbrook,NR,20114,HOME,MAIL
+1146,Opal,Pennywell,75 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1147,Leo,Stonefield,82 Saffron Court,Greyharbour,EA,21507,HOME,MAIL
+1148,Ines,Birchfield,89 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1149,Ben,Eastwick,96 Willow Bank,Pinecastle,SO,23061,HOME,MAIL
+1150,Dov,Hartwood,103 Quarry Road,Saltmeadow,WE,24875,HOME,MAIL
+1151,Quin,Kestrel,110 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1152,Mina,Northcote,117 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1153,Esme,Quillfeather,124 Foundry Row,Greyharbour,EA,21507,HOME,MAIL
+1154,Quin,Thistledown,131 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1155,Opal,Coppergate,138 Lantern Street,Pinecastle,SO,23061,HOME,MAIL
+1156,Ines,Fennimore,145 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1157,Hugo,Ironbridge,152 Saffron Court,Alderbrook,NR,20114,HOME,MAIL
+1158,Greta,Larkspur,159 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1159,Pia,Oakhurst,166 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1161,Jude,Alder,180 Maple Lane,Pinecastle,SO,23061,HOME,MAIL
+1162,Hugo,Dunmore,187 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1163,Opal,Glasswell,194 Foundry Row,Alderbrook,NR,20114,HOME,MAIL
+1164,Ben,Juniper,11 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1165,Esme,Marlowe,18 Lantern Street,Greyharbour,EA,21507,HOME,MAIL
+1166,Cleo,Pennywell,25 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1167,Jude,Stonefield,32 Saffron Court,Pinecastle,SO,23061,HOME,MAIL
+1168,Mina,Birchfield,39 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1169,Pia,Eastwick,46 Willow Bank,Alderbrook,NR,20114,HOME,MAIL
+1170,Kira,Hartwood,53 Quarry Road,Fenwick Hollow,NR,20388,HOME,MAIL
+1171,Ada,Kestrel,60 Maple Lane,Greyharbour,EA,21507,HOME,MAIL
+1172,Kira,Northcote,67 Heron Close,Larchmere,EA,21942,HOME,MAIL
+1173,Esme,Quillfeather,74 Foundry Row,Pinecastle,SO,23061,HOME,MAIL
+1174,Jude,Thistledown,81 Orchard Way,Saltmeadow,WE,24875,HOME,MAIL
+1175,Ben,Coppergate,88 Lantern Street,Alderbrook,NR,20114,HOME,MAIL
+1176,Noel,Fennimore,95 Mill Race,Fenwick Hollow,NR,20388,HOME,MAIL
+1177,Tess,Ironbridge,102 Saffron Court,Greyharbour,EA,21507,HOME,MAIL
+1178,Cleo,Larkspur,109 Tanner Walk,Larchmere,EA,21942,HOME,MAIL
+1179,Esme,Oakhurst,116 Willow Bank,Pinecastle,SO,23061,HOME,MAIL
+1181,Mina,Alder,130 Maple Lane,Alderbrook,NR,20114,HOME,MAIL
+1182,Kira,Dunmore,137 Heron Close,Fenwick Hollow,NR,20388,HOME,MAIL
+1183,Quin,Glasswell,144 Foundry Row,Greyharbour,EA,21507,HOME,MAIL
+1184,Finn,Juniper,151 Orchard Way,Larchmere,EA,21942,HOME,MAIL
+1185,Dov,Marlowe,158 Lantern Street,Pinecastle,SO,23061,HOME,MAIL
+1186,Finn,Pennywell,165 Mill Race,Saltmeadow,WE,24875,HOME,MAIL
+1187,Dov,Stonefield,172 Saffron Court,Alderbrook,NR,20114,HOME,MAIL
+1188,Noel,Birchfield,179 Tanner Walk,Fenwick Hollow,NR,20388,HOME,MAIL
+1189,Esme,Eastwick,186 Willow Bank,Greyharbour,EA,21507,HOME,MAIL
+1190,Pia,Hartwood,193 Quarry Road,Larchmere,EA,21942,HOME,MAIL
+1191,Sol,Kestrel,10 Maple Lane,Pinecastle,SO,23061,HOME,MAIL
+1192,Quin,Northcote,17 Heron Close,Saltmeadow,WE,24875,HOME,MAIL
+1193,Hugo,Quillfeather,24 Foundry Row,Alderbrook,NR,20114,HOME,MAIL
+1194,Ada,Thistledown,31 Orchard Way,Fenwick Hollow,NR,20388,HOME,MAIL
+1195,Mina,Coppergate,38 Lantern Street,Greyharbour,EA,21507,HOME,MAIL
+1196,Dov,Fennimore,45 Mill Race,Larchmere,EA,21942,HOME,MAIL
+1197,Rhea,Ironbridge,52 Saffron Court,Pinecastle,SO,23061,HOME,MAIL
+1198,Dov,Larkspur,59 Tanner Walk,Saltmeadow,WE,24875,HOME,MAIL
+1199,Mina,Oakhurst,66 Willow Bank,Alderbrook,NR,20114,HOME,MAIL

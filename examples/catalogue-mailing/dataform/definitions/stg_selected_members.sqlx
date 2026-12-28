@@ -1,0 +1,18 @@
+-- Carries rules R1, R2 and traps T2, T7: selects active members who joined on or before run_date (NULLs dropped).
+config {
+  type: "table",
+  description: "Active members who joined on or before run_date, replacing workflow 1 staging table stg_candidates."
+}
+
+SELECT
+  member_id,
+  household_id,
+  first_name,
+  last_name,
+  birth_date,
+  status,
+  member_type,
+  join_date
+FROM ${ref("members")}
+WHERE status = 'ACTIVE'
+  AND join_date <= DATE '${dataform.projectConfig.vars.run_date}'

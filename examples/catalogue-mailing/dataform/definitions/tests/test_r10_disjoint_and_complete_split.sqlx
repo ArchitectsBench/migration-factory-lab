@@ -1,0 +1,45 @@
+-- Proves R10: final_mailing_list and control_group are a disjoint and complete partition of int_deduped_candidates.
+config {
+  type: "assertion",
+  description: "Fail if a member_id appears in both outputs, is missing from both, or appears without being in int_deduped_candidates."
+}
+
+SELECT
+  f.member_id,
+  'in_both_outputs' AS reason
+FROM ${ref("final_mailing_list")} AS f
+INNER JOIN ${ref("control_group")} AS c
+  ON c.member_id = f.member_id
+
+UNION ALL
+
+SELECT
+  d.member_id,
+  'missing_from_split' AS reason
+FROM ${ref("int_deduped_candidates")} AS d
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ${ref("final_mailing_list")} AS f
+  WHERE f.member_id = d.member_id
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM ${ref("control_group")} AS c
+  WHERE c.member_id = d.member_id
+)
+
+UNION ALL
+
+SELECT
+  u.member_id,
+  'extra_in_split' AS reason
+FROM (
+  SELECT member_id FROM ${ref("final_mailing_list")}
+  UNION ALL
+  SELECT member_id FROM ${ref("control_group")}
+) AS u
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM ${ref("int_deduped_candidates")} AS d
+  WHERE d.member_id = u.member_id
+)

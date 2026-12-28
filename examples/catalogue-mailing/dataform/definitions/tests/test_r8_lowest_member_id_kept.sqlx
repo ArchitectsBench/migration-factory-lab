@@ -1,0 +1,32 @@
+-- Proves R8 and T9: deduplication keeps the lowest member_id for every (last_name, mail_line1, mail_postcode) group and drops no group.
+config {
+  type: "assertion",
+  description: "Fail if a higher member_id survived for a name-and-address group or any group was lost."
+}
+
+WITH
+  expected_survivors AS (
+    SELECT
+      last_name,
+      mail_line1,
+      mail_postcode,
+      MIN(member_id) AS member_id
+    FROM ${ref("int_candidates_after_exclusions")}
+    GROUP BY last_name, mail_line1, mail_postcode
+  )
+
+SELECT
+  last_name,
+  mail_line1,
+  mail_postcode,
+  member_id
+FROM expected_survivors
+
+EXCEPT DISTINCT
+
+SELECT
+  last_name,
+  mail_line1,
+  mail_postcode,
+  member_id
+FROM ${ref("int_deduped_candidates")}

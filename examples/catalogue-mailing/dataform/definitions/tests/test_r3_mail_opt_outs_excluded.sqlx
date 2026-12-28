@@ -1,0 +1,15 @@
+-- Proves R3 and T7: no candidate in int_candidates_after_exclusions has a MAIL opt-out in mail_opt_outs.
+config {
+  type: "assertion",
+  description: "Fail if any candidate after exclusions has an opt-out record with channel = 'MAIL'."
+}
+
+SELECT
+  c.member_id
+FROM ${ref("int_candidates_after_exclusions")} AS c
+WHERE EXISTS (
+  SELECT 1
+  FROM ${ref("mail_opt_outs")} AS opt
+  WHERE opt.member_id = c.member_id
+    AND opt.channel = 'MAIL'
+)
